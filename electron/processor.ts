@@ -2132,11 +2132,13 @@ const performOrganisation = async (
  * @description Moves all media files in a folder into YYYY/MM sub-folders based
  *   on each file's modification date. Files already in the correct folder are skipped.
  * @param targetPath Directory to reorganise recursively.
+ * @param removeEmptyFolders Whether to sweep and remove empty directories after moving files.
  * @param onProgress Progress callback for UI updates.
  * @returns Counts plus any warnings and problem files.
  */
 const arrangeFilesIntoYearMonth = async (
   targetPath: string,
+  removeEmptyFolders: boolean,
   onProgress: (update: ProgressUpdate) => void,
 ): Promise<{
   movedFilesCount: number;
@@ -2198,7 +2200,9 @@ const arrangeFilesIntoYearMonth = async (
     processed += 1;
   }
 
-  removedFoldersCount += await removeEmptyDirsRecursively(targetPath);
+  if (removeEmptyFolders) {
+    removedFoldersCount += await removeEmptyDirsRecursively(targetPath);
+  }
 
   onProgress({
     processed: total,
@@ -2235,22 +2239,6 @@ export const postProcessFolder = async (
     ? await createTempFolder(request.targetPath)
     : request.targetPath;
   const workFolderName = path.basename(workPath);
-
-  // Collect original birthtimes before any copies — temp-folder copies don't
-  // preserve birthtime, so birthtime-dependent sync modes need the originals.
-  const originalBirthtimes = new Map<string, Date>();
-  if (useTemp) {
-    const originalFiles = await collectFilesRecursively(request.targetPath);
-    for (const filePath of originalFiles.filter(isMediaFile)) {
-      const stat = await fs.stat(filePath).catch(() => null);
-      if (stat) {
-        originalBirthtimes.set(
-          path.relative(request.targetPath, filePath),
-          stat.birthtime,
-        );
-      }
-    }
-  }
 
   try {
     // Copy contents to temp folder if using temp mode
@@ -2291,6 +2279,27 @@ export const postProcessFolder = async (
           ? "writeCreatedToModified"
           : "coerceBothToLowest";
 
+      // Only collect birthtimes when the mode actually uses them — writeModifiedToCreated
+      // only needs mtime, so skip the expensive scan for that case.
+      const isBirthtimeMode =
+        mode === "writeCreatedToModified" || mode === "coerceBothToLowest";
+      const originalBirthtimes = new Map<string, Date>();
+      if (useTemp && isBirthtimeMode) {
+        const originalFiles = await collectFilesRecursively(request.targetPath);
+        for (const filePath of originalFiles.filter(isMediaFile)) {
+          if (isPathInside(filePath, workPath)) {
+            continue;
+          }
+          const stat = await fs.stat(filePath).catch(() => null);
+          if (stat) {
+            originalBirthtimes.set(
+              path.relative(request.targetPath, filePath),
+              stat.birthtime,
+            );
+          }
+        }
+      }
+
       const exiftoolClient = new ExifTool({
         taskTimeoutMillis: EXIFTOOL_METADATA_TIMEOUT_MS,
       });
@@ -2322,8 +2331,8 @@ export const postProcessFolder = async (
       }
     }
 
-    if (Boolean(request.options.arrangeIntoYearMonth)) {
-      const ymResult = await arrangeFilesIntoYearMonth(workPath, onProgress);
+    if (request.options.arrangeIntoYearMonth) {
+      const ymResult = await arrangeFilesIntoYearMonth(workPath, request.options.removeEmptyFolders, onProgress);
       return {
         warnings: ymResult.warnings,
         durationMs: Date.now() - startedAt,

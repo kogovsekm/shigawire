@@ -102,7 +102,11 @@ const isValidPostProcessRequest = (
 
   const opts = obj.options as Record<string, unknown>;
 
-  const timestampModeCount = [
+  const folderActionCount = [
+    opts.flattenMonthsToYears,
+    opts.flattenAllToRoot,
+    opts.flattenIntoHalves,
+    opts.arrangeIntoYearMonth,
     opts.writeModifiedToCreated,
     opts.writeCreatedToModified,
     opts.coerceBothToLowest,
@@ -118,7 +122,7 @@ const isValidPostProcessRequest = (
     isOptionalBoolean(opts.writeCreatedToModified) &&
     isOptionalBoolean(opts.coerceBothToLowest) &&
     isOptionalBoolean(opts.arrangeIntoYearMonth) &&
-    timestampModeCount <= 1;
+    folderActionCount <= 1;
 
   return hasValidTargetPath && hasValidOptions;
 };
