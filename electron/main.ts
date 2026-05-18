@@ -74,6 +74,14 @@ const isValidProcessOptions = (options: unknown): options is ProcessOptions => {
 };
 
 /**
+ * @description Validates that a value is either undefined or a boolean.
+ * @param value Value to check.
+ * @returns True when value is undefined or a strict boolean.
+ */
+const isOptionalBoolean = (value: unknown): boolean =>
+  value === undefined || typeof value === "boolean";
+
+/**
  * @description Validates PostProcessRequest payload structure.
  * @param request Request to validate.
  * @returns True when request has valid structure.
@@ -87,15 +95,30 @@ const isValidPostProcessRequest = (
 
   const obj = request as Record<string, unknown>;
   const hasValidTargetPath = isValidPath(obj.targetPath);
+
+  if (typeof obj.options !== "object" || obj.options === null) {
+    return false;
+  }
+
   const opts = obj.options as Record<string, unknown>;
+
+  const timestampModeCount = [
+    opts.writeModifiedToCreated,
+    opts.writeCreatedToModified,
+    opts.coerceBothToLowest,
+  ].filter(Boolean).length;
+
   const hasValidOptions =
-    typeof obj.options === "object" &&
-    obj.options !== null &&
     typeof opts.flattenMonthsToYears === "boolean" &&
     typeof opts.flattenAllToRoot === "boolean" &&
     typeof opts.removeEmptyFolders === "boolean" &&
-    (opts.flattenIntoHalves === undefined ||
-      typeof opts.flattenIntoHalves === "boolean");
+    isOptionalBoolean(opts.flattenIntoHalves) &&
+    isOptionalBoolean(opts.createTempFolderForReview) &&
+    isOptionalBoolean(opts.writeModifiedToCreated) &&
+    isOptionalBoolean(opts.writeCreatedToModified) &&
+    isOptionalBoolean(opts.coerceBothToLowest) &&
+    isOptionalBoolean(opts.arrangeIntoYearMonth) &&
+    timestampModeCount <= 1;
 
   return hasValidTargetPath && hasValidOptions;
 };

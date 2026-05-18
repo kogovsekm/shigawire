@@ -14,10 +14,11 @@ type MockExifToolInstance = {
 const mockExifToolInstances: Array<MockExifToolInstance> = [];
 let mockWriteMode: "normal" | "hang-first" = "normal";
 let mockWriteCallCount = 0;
+let mockReadReturnValue: Record<string, unknown> = { MajorBrand: "" };
 
 vi.mock("exiftool-vendored", () => {
   class MockExifTool {
-    read = vi.fn(async () => ({ MajorBrand: "" }));
+    read = vi.fn(async () => ({ ...mockReadReturnValue }));
 
     write = vi.fn(async () => {
       const currentCall = mockWriteCallCount;
@@ -84,6 +85,7 @@ afterEach(() => {
   mockExifToolInstances.length = 0;
   mockWriteMode = "normal";
   mockWriteCallCount = 0;
+  mockReadReturnValue = { MajorBrand: "" };
   vi.clearAllMocks();
 });
 
@@ -1260,5 +1262,131 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     );
 
     expect(summary.report.timestampSyncReport?.processedCount).toBe(2);
+  });
+
+  it("writes embedded date tags when an existing tag differs from the sync target", async () => {
+    const targetPath = await createTempDir("ts-sync-exif-tag-update");
+    const filePath = path.join(targetPath, "photo.jpg");
+    await fs.writeFile(filePath, "fake-media", "utf8");
+
+    const mtime = new Date("2018-01-24T17:28:52.000Z");
+    await fs.utimes(filePath, mtime, mtime);
+
+    // Return a DateTimeOriginal that differs from mtime — should trigger a write.
+    const oldDate = new Date("2010-05-01T10:00:00.000Z");
+    mockReadReturnValue = {
+      MajorBrand: "",
+      DateTimeOriginal: { toDate: () => oldDate },
+    };
+
+    await postProcessFolder(
+      {
+        targetPath,
+        options: {
+          flattenMonthsToYears: false,
+          flattenAllToRoot: false,
+          removeEmptyFolders: false,
+          writeModifiedToCreated: true,
+        },
+      },
+      noop,
+    );
+
+    const writeInstance = mockExifToolInstances[mockExifToolInstances.length - 1];
+    if (!writeInstance) {
+      throw new Error("No ExifTool instance was created");
+    }
+    const writeCalls = writeInstance.write.mock.calls;
+    const embeddedTagCall = writeCalls.find(([, tags]) => {
+      return typeof (tags as Record<string, unknown>).DateTimeOriginal === "string";
+    });
+    expect(embeddedTagCall).toBeDefined();
+  });
+
+  it("skips embedded date tag write when the tag already matches the sync target", async () => {
+    const targetPath = await createTempDir("ts-sync-exif-tag-matches");
+    const filePath = path.join(targetPath, "photo.jpg");
+    await fs.writeFile(filePath, "fake-media", "utf8");
+
+    const mtime = new Date("2018-01-24T17:28:52.000Z");
+    await fs.utimes(filePath, mtime, mtime);
+
+    // DateTimeOriginal already matches mtime at second precision — no write needed.
+    mockReadReturnValue = {
+      MajorBrand: "",
+      DateTimeOriginal: { toDate: () => new Date(mtime.getTime()) },
+    };
+
+    await postProcessFolder(
+      {
+        targetPath,
+        options: {
+          flattenMonthsToYears: false,
+          flattenAllToRoot: false,
+          removeEmptyFolders: false,
+          writeModifiedToCreated: true,
+        },
+      },
+      noop,
+    );
+
+    const writeInstance = mockExifToolInstances[mockExifToolInstances.length - 1];
+    if (!writeInstance) {
+      throw new Error("No ExifTool instance was created");
+    }
+    const writeCalls = writeInstance.write.mock.calls;
+    // Only the FileCreateDate write should be present — no embedded-tags write.
+    const embeddedTagCall = writeCalls.find(([, tags]) => {
+      return typeof (tags as Record<string, unknown>).DateTimeOriginal === "string";
+    });
+    expect(embeddedTagCall).toBeUndefined();
+  });
+
+  it("writeCreatedToModified with temp folder uses original birthtime, not copy time", async () => {
+    // Skip on platforms where birthtime is unavailable (Linux returns epoch 0).
+    const probeDir = await createTempDir("ts-sync-birthtime-probe");
+    const probeFile = path.join(probeDir, "probe.jpg");
+    await fs.writeFile(probeFile, "x", "utf8");
+    const { birthtime: probeBirthtime } = await fs.stat(probeFile);
+    if (probeBirthtime.getTime() === 0) {
+      return;
+    }
+
+    const targetPath = await createTempDir("ts-sync-temp-birthtime");
+    const filePath = path.join(targetPath, "photo.jpg");
+    await fs.writeFile(filePath, "fake-media", "utf8");
+
+    const { birthtime: originalBirthtime } = await fs.stat(filePath);
+
+    // Push mtime far into the future so it clearly differs from birthtime.
+    const TEN_YEARS_MS = 10 * 365 * 24 * 60 * 60 * 1000;
+    const futureMtime = new Date(originalBirthtime.getTime() + TEN_YEARS_MS);
+    await fs.utimes(filePath, futureMtime, futureMtime);
+
+    const summary = await postProcessFolder(
+      {
+        targetPath,
+        options: {
+          flattenMonthsToYears: false,
+          flattenAllToRoot: false,
+          removeEmptyFolders: false,
+          writeCreatedToModified: true,
+          createTempFolderForReview: true,
+        },
+      },
+      noop,
+    );
+
+    const tempFolderPath = summary.report.tempFolderPath;
+    if (!tempFolderPath) {
+      throw new Error("Expected a temp folder path in the report");
+    }
+
+    // The temp file's mtime should match the ORIGINAL birthtime, not the copy time.
+    const tempFilePath = path.join(tempFolderPath, "photo.jpg");
+    const { mtime: tempMtime } = await fs.stat(tempFilePath);
+    expect(Math.floor(tempMtime.getTime() / 1000)).toBe(
+      Math.floor(originalBirthtime.getTime() / 1000),
+    );
   });
 });

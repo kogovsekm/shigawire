@@ -1715,6 +1715,9 @@ type TimestampSyncMode =
  * @param mode Which timestamp alignment rule to apply.
  * @param exiftoolClient Shared ExifTool instance for reading and writing EXIF tags.
  * @param onProgress Progress callback for UI updates.
+ * @param originalBirthtimes Optional map of relative-path → original birthtime, used when
+ *   operating on a temp copy whose birthtime reflects the copy time rather than the
+ *   original file's creation date.
  * @returns Counts plus any warnings and problem files.
  */
 const syncTimestampsInFolder = async (
@@ -1722,6 +1725,7 @@ const syncTimestampsInFolder = async (
   mode: TimestampSyncMode,
   exiftoolClient: ExifToolClient,
   onProgress: (update: ProgressUpdate) => void,
+  originalBirthtimes?: Map<string, Date>,
 ): Promise<{
   report: { processedCount: number; successCount: number };
   warnings: Array<string>;
@@ -1768,25 +1772,30 @@ const syncTimestampsInFolder = async (
 
     const { mtime, birthtime, atime } = stat;
 
+    // Use original birthtime from the source folder when available — temp copies
+    // don't preserve birthtime, so the temp file's birthtime reflects copy time.
+    const effectiveBirthtime =
+      originalBirthtimes?.get(path.relative(targetPath, filePath)) ?? birthtime;
+
+    // Guard against Linux filesystems that return epoch for birthtime.
+    if (
+      (mode === "writeCreatedToModified" || mode === "coerceBothToLowest") &&
+      effectiveBirthtime.getTime() === 0
+    ) {
+      const message = `Skipping ${fileName}: filesystem does not provide a creation date on this platform.`;
+      warnings.push(message);
+      problemFiles.push({ filePath, message });
+      continue;
+    }
+
     const target =
       mode === "writeModifiedToCreated"
         ? mtime
         : mode === "writeCreatedToModified"
-          ? birthtime
-          : mtime.getTime() <= birthtime.getTime()
+          ? effectiveBirthtime
+          : mtime.getTime() <= effectiveBirthtime.getTime()
             ? mtime
-            : birthtime;
-
-      // Guard against Linux filesystems that return epoch for birthtime.
-      if (
-        (mode === "writeCreatedToModified" || mode === "coerceBothToLowest") &&
-        birthtime.getTime() === 0
-      ) {
-        const message = `Skipping ${fileName}: filesystem does not provide a creation date on this platform.`;
-        warnings.push(message);
-        problemFiles.push({ filePath, message });
-        continue;
-      }
+            : effectiveBirthtime;
 
     try {
       if (mode === "writeCreatedToModified") {
@@ -1799,7 +1808,7 @@ const syncTimestampsInFolder = async (
 
       if (
         mode === "writeModifiedToCreated" ||
-        (mode === "coerceBothToLowest" && target.getTime() !== birthtime.getTime())
+        (mode === "coerceBothToLowest" && target.getTime() !== effectiveBirthtime.getTime())
       ) {
         await exiftoolClient.write(
           filePath,
@@ -1853,8 +1862,18 @@ const syncTimestampsInFolder = async (
         await exiftoolClient.write(filePath, exifWrites, ["-overwrite_original"]);
       }
 
+      // ExifTool's -overwrite_original updates mtime as a side effect — restore
+      // the desired mtime after all writes complete.
+      await fs.utimes(filePath, atime, target);
+
       successCount += 1;
     } catch (syncError: unknown) {
+      // Best-effort rollback of filesystem timestamps modified before the failure.
+      try {
+        await fs.utimes(filePath, atime, mtime);
+      } catch {
+        // Rollback is best-effort only.
+      }
       const message = `Failed to sync timestamps for ${fileName}: ${normalizeError(syncError)}`;
       warnings.push(message);
       problemFiles.push({ filePath, message });
@@ -2110,6 +2129,89 @@ const performOrganisation = async (
 };
 
 /**
+ * @description Moves all media files in a folder into YYYY/MM sub-folders based
+ *   on each file's modification date. Files already in the correct folder are skipped.
+ * @param targetPath Directory to reorganise recursively.
+ * @param onProgress Progress callback for UI updates.
+ * @returns Counts plus any warnings and problem files.
+ */
+const arrangeFilesIntoYearMonth = async (
+  targetPath: string,
+  onProgress: (update: ProgressUpdate) => void,
+): Promise<{
+  movedFilesCount: number;
+  removedFoldersCount: number;
+  warnings: Array<string>;
+  problemFiles: Array<ProblemFile>;
+}> => {
+  const warnings: Array<string> = [];
+  const problemFiles: Array<ProblemFile> = [];
+  let movedFilesCount = 0;
+  let removedFoldersCount = 0;
+
+  const allFiles = await collectFilesRecursively(targetPath);
+  const mediaFiles = allFiles.filter(isMediaFile);
+  const total = mediaFiles.length;
+
+  onProgress({
+    processed: 0,
+    total,
+    currentFile: null,
+    level: "info",
+    message: "Scanning files for year/month arrangement…",
+  });
+
+  let processed = 0;
+  for (const filePath of mediaFiles) {
+    const fileName = path.basename(filePath);
+    onProgress({
+      processed,
+      total,
+      currentFile: fileName,
+      level: "info",
+      message: `Arranging ${fileName}`,
+    });
+
+    try {
+      const stat = await fs.stat(filePath);
+      const date = stat.mtime;
+      const year = String(date.getFullYear());
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const destDir = path.join(targetPath, year, month);
+
+      if (path.dirname(filePath) === destDir) {
+        processed += 1;
+        continue;
+      }
+
+      await fs.mkdir(destDir, { recursive: true });
+      const destPath = await resolveCollisionPath(path.join(destDir, fileName));
+      const { atime, mtime } = stat;
+      await fs.rename(filePath, destPath);
+      await fs.utimes(destPath, atime, mtime);
+      movedFilesCount += 1;
+    } catch (err: unknown) {
+      const message = `Failed to arrange ${fileName}: ${normalizeError(err)}`;
+      warnings.push(message);
+      problemFiles.push({ filePath, message });
+    }
+    processed += 1;
+  }
+
+  removedFoldersCount += await removeEmptyDirsRecursively(targetPath);
+
+  onProgress({
+    processed: total,
+    total,
+    currentFile: null,
+    level: "info",
+    message: "Year/month arrangement complete",
+  });
+
+  return { movedFilesCount, removedFoldersCount, warnings, problemFiles };
+};
+
+/**
  * @description Reorganises a previously-output folder by flattening YYYY/MM or YYYY structures.
  * @param request Post-process request payload.
  * @param onProgress Progress callback for UI updates.
@@ -2133,6 +2235,22 @@ export const postProcessFolder = async (
     ? await createTempFolder(request.targetPath)
     : request.targetPath;
   const workFolderName = path.basename(workPath);
+
+  // Collect original birthtimes before any copies — temp-folder copies don't
+  // preserve birthtime, so birthtime-dependent sync modes need the originals.
+  const originalBirthtimes = new Map<string, Date>();
+  if (useTemp) {
+    const originalFiles = await collectFilesRecursively(request.targetPath);
+    for (const filePath of originalFiles.filter(isMediaFile)) {
+      const stat = await fs.stat(filePath).catch(() => null);
+      if (stat) {
+        originalBirthtimes.set(
+          path.relative(request.targetPath, filePath),
+          stat.birthtime,
+        );
+      }
+    }
+  }
 
   try {
     // Copy contents to temp folder if using temp mode
@@ -2183,6 +2301,7 @@ export const postProcessFolder = async (
           mode,
           exiftoolClient,
           onProgress,
+          useTemp ? originalBirthtimes : undefined,
         );
         return {
           warnings: tsResult.warnings,
@@ -2201,6 +2320,21 @@ export const postProcessFolder = async (
           return;
         });
       }
+    }
+
+    if (Boolean(request.options.arrangeIntoYearMonth)) {
+      const ymResult = await arrangeFilesIntoYearMonth(workPath, onProgress);
+      return {
+        warnings: ymResult.warnings,
+        durationMs: Date.now() - startedAt,
+        report: {
+          targetPath: request.targetPath,
+          movedFilesCount: ymResult.movedFilesCount,
+          removedFoldersCount: ymResult.removedFoldersCount,
+          problemFiles: ymResult.problemFiles,
+          ...(useTemp ? { tempFolderPath: workPath } : {}),
+        },
+      };
     }
 
     const result = await performOrganisation(
