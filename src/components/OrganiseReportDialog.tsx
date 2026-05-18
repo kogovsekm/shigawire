@@ -191,7 +191,11 @@ const OrganiseReportDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         title="Organisation report"
-        description="Summary of files moved and folders removed during the organisation run."
+        description={
+          report.timestampSyncReport
+            ? "Summary of timestamp synchronisation results for the selected folder."
+            : "Summary of files moved and folders removed during the organisation run."
+        }
         theme={theme}
       >
         <div className="mb-5">

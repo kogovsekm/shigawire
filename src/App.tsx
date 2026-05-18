@@ -268,6 +268,7 @@ const App = () => {
     writeModifiedToCreated: false,
     writeCreatedToModified: false,
     coerceBothToLowest: false,
+    arrangeIntoYearMonth: false,
   });
   const orgLogsContainerRef = useRef<HTMLDivElement | null>(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -1034,7 +1035,7 @@ const App = () => {
   const handleOrgOptionToggle = (key: keyof PostProcessOptions): void => {
     setOrgOptions((current) => {
       const next = { ...current, [key]: !current[key] };
-      // All six folder-action options are mutually exclusive.
+      // All folder-action options are mutually exclusive.
       const FOLDER_ACTION_KEYS: Array<keyof PostProcessOptions> = [
         "flattenMonthsToYears",
         "flattenAllToRoot",
@@ -1042,6 +1043,7 @@ const App = () => {
         "writeModifiedToCreated",
         "writeCreatedToModified",
         "coerceBothToLowest",
+        "arrangeIntoYearMonth",
       ];
       if (FOLDER_ACTION_KEYS.includes(key) && next[key]) {
         for (const other of FOLDER_ACTION_KEYS) {
@@ -1060,7 +1062,8 @@ const App = () => {
     Boolean(orgOptions.flattenIntoHalves) ||
     Boolean(orgOptions.writeModifiedToCreated) ||
     Boolean(orgOptions.writeCreatedToModified) ||
-    Boolean(orgOptions.coerceBothToLowest);
+    Boolean(orgOptions.coerceBothToLowest) ||
+    Boolean(orgOptions.arrangeIntoYearMonth);
 
   /**
    * @description Validates state and starts folder organisation through the Electron bridge.
@@ -1114,34 +1117,67 @@ const App = () => {
       const roundedSeconds = (summary.durationMs / 1000).toFixed(1);
       setOrgCompletedSummary(summary);
       setOrgIsReportOpen(true);
-      setOrgProgress({
-        processed: summary.report.movedFilesCount,
-        total: Math.max(summary.report.movedFilesCount, 1),
-        currentFile: null,
-        level: "info",
-        message: "Organisation complete",
-      });
-      setOrgStatusText(
-        `Done. ${summary.report.movedFilesCount} files moved in ${roundedSeconds}s.`,
-      );
-      setOrgLogs((current) => {
-        const next: Array<LogEntry> = [
-          ...current,
-          {
-            id: crypto.randomUUID(),
-            text: `[INFO] Moved ${summary.report.movedFilesCount} files, removed ${summary.report.removedFoldersCount} empty folders.`,
-            level: "info",
-          },
-        ];
-        for (const warning of summary.warnings) {
-          next.push({
-            id: crypto.randomUUID(),
-            text: `[WARN] ${warning}`,
-            level: "warn",
-          });
-        }
-        return next.slice(-250);
-      });
+
+      const tsReport = summary.report.timestampSyncReport;
+      if (tsReport) {
+        setOrgProgress({
+          processed: tsReport.successCount,
+          total: tsReport.processedCount,
+          currentFile: null,
+          level: "info",
+          message: "Timestamp sync complete",
+        });
+        setOrgStatusText(
+          `Done. Synced ${tsReport.successCount} of ${tsReport.processedCount} files in ${roundedSeconds}s.`,
+        );
+        setOrgLogs((current) => {
+          const next: Array<LogEntry> = [
+            ...current,
+            {
+              id: crypto.randomUUID(),
+              text: `[INFO] Synced timestamps for ${tsReport.successCount} of ${tsReport.processedCount} files.`,
+              level: "info",
+            },
+          ];
+          for (const warning of summary.warnings) {
+            next.push({
+              id: crypto.randomUUID(),
+              text: `[WARN] ${warning}`,
+              level: "warn",
+            });
+          }
+          return next.slice(-250);
+        });
+      } else {
+        setOrgProgress({
+          processed: summary.report.movedFilesCount,
+          total: Math.max(summary.report.movedFilesCount, 1),
+          currentFile: null,
+          level: "info",
+          message: "Organisation complete",
+        });
+        setOrgStatusText(
+          `Done. ${summary.report.movedFilesCount} files moved in ${roundedSeconds}s.`,
+        );
+        setOrgLogs((current) => {
+          const next: Array<LogEntry> = [
+            ...current,
+            {
+              id: crypto.randomUUID(),
+              text: `[INFO] Moved ${summary.report.movedFilesCount} files, removed ${summary.report.removedFoldersCount} empty folders.`,
+              level: "info",
+            },
+          ];
+          for (const warning of summary.warnings) {
+            next.push({
+              id: crypto.randomUUID(),
+              text: `[WARN] ${warning}`,
+              level: "warn",
+            });
+          }
+          return next.slice(-250);
+        });
+      }
     } catch (error: unknown) {
       const message =
         error instanceof Error
@@ -2069,45 +2105,35 @@ const App = () => {
           {
             activeTab === "organise" && (
               <>
-                <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-                  <div className="space-y-4">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        void handleOrgFolderSelect();
-                      }}
-                      disabled={isOrgProcessing}
-                      className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f9fbff]/88 hover:border-[#6f6ed0]/58 hover:bg-[#f0f5ff]" : "border-[#61afef]/25 bg-[#2a3140]/70 hover:border-[#c678dd]/65 hover:bg-[#31394b]/85"}`}
-                    >
-                      <p
-                        className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
-                      >
-                        <FolderOpen className="h-5 w-5" aria-hidden="true" />
-                        Select Folder to Organise
-                      </p>
-                      <p
-                        className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#4b607c]" : "text-[#abb2bf]/85"}`}
-                      >
-                        {orgSelectedFolder ?? "No folder selected"}
-                      </p>
-                    </button>
-                  </div>
-
-                  <aside
-                    className={`rounded-2xl border p-3 ${isLightTheme ? "border-[#7d78d2]/35 bg-[#f6f9ff]/92" : "border-[#c678dd]/35 bg-[#252b38]/70"}`}
+                <div className="mt-4 flex flex-col gap-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void handleOrgFolderSelect();
+                    }}
+                    disabled={isOrgProcessing}
+                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f9fbff]/88 hover:border-[#6f6ed0]/58 hover:bg-[#f0f5ff]" : "border-[#61afef]/25 bg-[#2a3140]/70 hover:border-[#c678dd]/65 hover:bg-[#31394b]/85"}`}
                   >
                     <p
-                      className={`mb-2 px-1 font-body text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#6d67bc]" : "text-[#c678dd]/90"}`}
+                      className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
                     >
-                      Organisation actions
+                      <FolderOpen className="h-5 w-5" aria-hidden="true" />
+                      Select Folder to Organise
                     </p>
-                    <Accordion theme={theme}>
+                    <p
+                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#4b607c]" : "text-[#abb2bf]/85"}`}
+                    >
+                      {orgSelectedFolder ?? "No folder selected"}
+                    </p>
+                  </button>
+
+                  <Accordion theme={theme} defaultValue="org-folder-options">
                       <AccordionItem
                         value="org-folder-options"
                         title="Folder options"
                         theme={theme}
                       >
-                        <div className="grid grid-cols-1 gap-3">
+                        <div className="grid grid-cols-2 gap-3">
                           <CheckboxRow
                             label="Flatten months into years"
                             checked={orgOptions.flattenMonthsToYears}
@@ -2181,6 +2207,35 @@ const App = () => {
                           <CheckboxRow
                             label={
                               <>
+                                Arrange into year/month folders
+                                <span className="group/org-year-month-help relative inline-flex h-5 w-5 items-center justify-center">
+                                  <Info
+                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                    aria-hidden="true"
+                                  />
+                                  <span
+                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-year-month-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                  >
+                                    Moves all media files into{" "}
+                                    <strong>YYYY/MM</strong> sub-folders based
+                                    on each file&apos;s modification date.
+                                    Files already in the correct folder are
+                                    skipped. Not compatible with other folder
+                                    options.
+                                  </span>
+                                </span>
+                              </>
+                            }
+                            checked={Boolean(orgOptions.arrangeIntoYearMonth)}
+                            onChange={() => {
+                              handleOrgOptionToggle("arrangeIntoYearMonth");
+                            }}
+                            disabled={isOrgProcessing}
+                            isLightTheme={isLightTheme}
+                          />
+                          <CheckboxRow
+                            label={
+                              <>
                                 Write modified date to created date
                                 <span className="group/org-mod-to-created-help relative inline-flex h-5 w-5 items-center justify-center">
                                   <Info
@@ -2193,8 +2248,9 @@ const App = () => {
                                     Scans all media files in the selected folder
                                     recursively and sets the created date equal
                                     to the modified date, making both values
-                                    identical. Other file metadata is not
-                                    changed.
+                                    identical. Also updates embedded date
+                                    metadata tags (DateTimeOriginal, CreateDate,
+                                    etc.) to match.
                                   </span>
                                 </span>
                               </>
@@ -2221,8 +2277,9 @@ const App = () => {
                                     Scans all media files in the selected folder
                                     recursively and sets the modified date equal
                                     to the created date, making both values
-                                    identical. Other file metadata is not
-                                    changed.
+                                    identical. Also updates embedded date
+                                    metadata tags (DateTimeOriginal, CreateDate,
+                                    etc.) to match.
                                   </span>
                                 </span>
                               </>
@@ -2249,8 +2306,9 @@ const App = () => {
                                     Scans all media files in the selected folder
                                     recursively, compares the created and
                                     modified dates, and sets both to whichever
-                                    is earlier. Other file metadata is not
-                                    changed.
+                                    is earlier. Also updates embedded date
+                                    metadata tags (DateTimeOriginal, CreateDate,
+                                    etc.) to match.
                                   </span>
                                 </span>
                               </>
@@ -2264,63 +2322,62 @@ const App = () => {
                           />
                         </div>
                       </AccordionItem>
-                      <AccordionItem
-                        value="org-supporting-options"
-                        title="Supporting options"
-                        theme={theme}
-                      >
-                        <div className="grid grid-cols-1 gap-3">
-                          <CheckboxRow
-                            label="Remove empty folders"
-                            checked={orgOptions.removeEmptyFolders}
-                            onChange={() => {
-                              handleOrgOptionToggle("removeEmptyFolders");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                          <CheckboxRow
-                            label={
-                              <>
-                                Create temporary folder for review
-                                <span className="group/org-temp-help relative inline-flex h-5 w-5 items-center justify-center">
-                                  <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-temp-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
-                                  >
-                                    Runs organisation in a temporary folder
-                                    inside your selected directory so you can
-                                    review the result first. Compatible with any
-                                    folder option.
-                                  </span>
+                  </Accordion>
+
+                  <Accordion theme={theme}>
+                    <AccordionItem
+                      value="org-supporting-options"
+                      title="Supporting options"
+                      theme={theme}
+                    >
+                      <div className="grid grid-cols-1 gap-3">
+                        <CheckboxRow
+                          label="Remove empty folders"
+                          checked={orgOptions.removeEmptyFolders}
+                          onChange={() => {
+                            handleOrgOptionToggle("removeEmptyFolders");
+                          }}
+                          disabled={isOrgProcessing}
+                          isLightTheme={isLightTheme}
+                        />
+                        <CheckboxRow
+                          label={
+                            <>
+                              Create temporary folder for review
+                              <span className="group/org-temp-help relative inline-flex h-5 w-5 items-center justify-center">
+                                <Info
+                                  className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                  aria-hidden="true"
+                                />
+                                <span
+                                  className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-temp-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                >
+                                  Runs organisation in a temporary folder
+                                  inside your selected directory so you can
+                                  review the result first. Compatible with any
+                                  folder option.
                                 </span>
-                              </>
-                            }
-                            checked={Boolean(
-                              orgOptions.createTempFolderForReview,
-                            )}
-                            onChange={() => {
-                              handleOrgOptionToggle(
-                                "createTempFolderForReview",
-                              );
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                        </div>
-                      </AccordionItem>
-                    </Accordion>
-                    {!hasFolderActionSelected && (
-                      <p
-                        className={`mt-3 rounded-xl px-3 py-2 font-body text-xs ${isLightTheme ? "bg-amber-50 text-amber-700" : "bg-amber-500/10 text-amber-300/90"}`}
-                      >
-                        Select a folder action to enable organising.
-                      </p>
-                    )}
-                  </aside>
+                              </span>
+                            </>
+                          }
+                          checked={Boolean(orgOptions.createTempFolderForReview)}
+                          onChange={() => {
+                            handleOrgOptionToggle("createTempFolderForReview");
+                          }}
+                          disabled={isOrgProcessing}
+                          isLightTheme={isLightTheme}
+                        />
+                      </div>
+                    </AccordionItem>
+                  </Accordion>
+
+                  {!hasFolderActionSelected && (
+                    <p
+                      className={`rounded-xl px-3 py-2 font-body text-xs ${isLightTheme ? "bg-amber-50 text-amber-700" : "bg-amber-500/10 text-amber-300/90"}`}
+                    >
+                      Select a folder action to enable organising.
+                    </p>
+                  )}
                 </div>
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

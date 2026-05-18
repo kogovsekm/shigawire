@@ -102,6 +102,7 @@ export type PostProcessOptions = {
   writeModifiedToCreated?: boolean;
   writeCreatedToModified?: boolean;
   coerceBothToLowest?: boolean;
+  arrangeIntoYearMonth?: boolean;
 };
 
 export type PostProcessRequest = {

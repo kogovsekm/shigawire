@@ -67,9 +67,7 @@ describe("App", () => {
       view.getByText("Select a folder action to enable organising."),
     ).toBeInTheDocument();
 
-    // Open the "Folder options" accordion so the checkboxes are accessible.
-    fireEvent.click(view.getByRole("button", { name: /folder options/i }));
-
+    // Folder options accordion is open by default — checkboxes are immediately accessible.
     fireEvent.click(view.getByLabelText("Flatten months into years"));
 
     expect(
