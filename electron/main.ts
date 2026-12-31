@@ -173,8 +173,8 @@ const createWindow = (): void => {
     height: defaultHeight,
     minWidth: 920,
     minHeight: 700,
-    backgroundColor: "#0a1118",
-    title: "Google Takeout Repair Tool",
+    backgroundColor: "#171310",
+    title: "Shigawire",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,

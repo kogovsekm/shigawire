@@ -1,8 +1,8 @@
 {
-  "name": "google-takeout-repair-tool",
+  "name": "shigawire",
   "private": true,
   "version": "1.0.7",
-  "description": "Desktop utility for repairing and organizing Google Takeout photo and video exports locally.",
+  "description": "Desktop photo manager that repairs and organises your library, including Google Takeout exports, entirely on your computer.",
   "author": "Matija Kogovsek",
   "license": "MIT",
   "homepage": "https://github.com/kogovsekm/google-takeout-repair-tool",
@@ -14,6 +14,8 @@
     "url": "https://github.com/kogovsekm/google-takeout-repair-tool/issues"
   },
   "keywords": [
+    "shigawire",
+    "photo-manager",
     "google-takeout",
     "takeout",
     "metadata",
@@ -87,8 +89,8 @@
     "wait-on": "9.5.1"
   },
   "build": {
-    "appId": "com.googletakeoutrepairtool.desktop",
-    "productName": "Google Takeout Repair Tool",
+    "appId": "com.shigawire.desktop",
+    "productName": "Shigawire",
     "directories": {
       "output": "release"
     },
@@ -124,6 +126,10 @@
     "toolsets": {
       "appimage": "1.0.3",
       "nsis": "1.2.1"
+    },
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}"
     }
   },
   "overrides": {

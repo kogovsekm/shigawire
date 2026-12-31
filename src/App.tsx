@@ -56,7 +56,7 @@ type ConfirmationDialogState = {
   cancelLabel: string;
 };
 
-const THEME_STORAGE_KEY = "takeout-repair-theme";
+const THEME_STORAGE_KEY = "shigawire-theme";
 const PROCESS_ABORTED_MESSAGE = "Processing aborted by user.";
 
 type CheckboxRowProps = {
@@ -87,10 +87,10 @@ const CheckboxRow = ({
       disabled={disabled}
     />
     <span
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${
+      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${
         isLightTheme
-          ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45"
-          : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"
+          ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45"
+          : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"
       }`}
     >
       <svg
@@ -110,7 +110,7 @@ const CheckboxRow = ({
     </span>
     <div
       className={`relative ml-0.5 inline-flex items-center gap-2 font-body text-lg ${
-        isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"
+        isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"
       }`}
     >
       {label}
@@ -122,9 +122,9 @@ const darkLogVisualByLevel: Record<LogEntry["level"], LogVisual> = {
   info: {
     label: "Information",
     Icon: Info,
-    cardClassName: "border-[#56b6c2]/30 bg-[#56b6c2]/8",
-    chipClassName: "border-[#56b6c2]/45 bg-[#56b6c2]/20 text-[#9fe8f2]",
-    iconClassName: "text-[#56b6c2]",
+    cardClassName: "border-[#c49f61]/30 bg-[#c49f61]/8",
+    chipClassName: "border-[#c49f61]/45 bg-[#c49f61]/20 text-[#f3d5a3]",
+    iconClassName: "text-[#c49f61]",
     textClassName: "text-[#98c379]",
   },
   warn: {
@@ -149,9 +149,9 @@ const lightLogVisualByLevel: Record<LogEntry["level"], LogVisual> = {
   info: {
     label: "Information",
     Icon: Info,
-    cardClassName: "border-[#6ca2cc]/35 bg-[#e7f4ff]",
-    chipClassName: "border-[#5f9dca]/45 bg-[#d7ecff] text-[#2f638b]",
-    iconClassName: "text-[#2f7eaa]",
+    cardClassName: "border-[#c58e68]/35 bg-[#faf0e9]",
+    chipClassName: "border-[#c2865d]/45 bg-[#f6e6d9] text-[#83502c]",
+    iconClassName: "text-[#a36437]",
     textClassName: "text-[#3f6f3b]",
   },
   warn: {
@@ -1335,13 +1335,13 @@ const App = () => {
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-start px-4 py-6 sm:px-8">
         <section className="glass-panel w-full animate-rise rounded-3xl border p-4 sm:p-6">
           <header
-            className={`mb-5 flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between ${isLightTheme ? "border-[#5f7faf]/28" : "border-[#61afef]/20"}`}
+            className={`mb-5 flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between ${isLightTheme ? "border-[#a4704d]/28" : "border-[#e29259]/20"}`}
           >
             <div>
               <p
-                className={`font-body text-xs uppercase tracking-[0.25em] ${isLightTheme ? "text-[#3c6ea7]" : "text-[#61afef]/80"}`}
+                className={`font-body text-xs uppercase tracking-[0.25em] ${isLightTheme ? "text-[#9a5929]" : "text-[#e29259]/80"}`}
               >
-                Google Takeout Repair Tool
+                Photo manager
                 <span className="ml-2 normal-case tracking-normal opacity-50">
                   v{__APP_VERSION__}
                 </span>
@@ -1350,7 +1350,7 @@ const App = () => {
                 <h1
                   className={`font-display text-3xl font-semibold sm:text-4xl ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
                 >
-                  Repair Studio
+                  Shigawire
                 </h1>
                 <div className="relative">
                   <button
@@ -1373,7 +1373,7 @@ const App = () => {
                         }}
                       />
                       <div
-                        className={`absolute left-0 top-full z-50 mt-2 w-80 rounded-2xl border p-4 shadow-xl backdrop-blur-md sm:w-96 ${isLightTheme ? "border-[#9b7b37]/25 bg-[#f8fbff]/96" : "border-[#e5c07b]/25 bg-[#1b2030]/95"}`}
+                        className={`absolute left-0 top-full z-50 mt-2 w-80 rounded-2xl border p-4 shadow-xl backdrop-blur-md sm:w-96 ${isLightTheme ? "[--help-box:#f7ede3] [--help-text:#5a4a3d] [--help-strong:#33291f] [--help-orange:#9a5929] [--help-coral:#a83f26] [--help-sand:#7f5b1f] [--help-gold:#7a5a1d] [--help-green:#3f6f3b] border-[#9b7b37]/25 bg-[#fdfaf8]/96" : "[--help-box:#322922b3] [--help-text:#d7cec7d9] [--help-strong:#e4dcd5] [--help-orange:#e29259] [--help-coral:#f07152] [--help-sand:#c49f61] [--help-gold:#e5c07b] [--help-green:#98c379] border-[#e5c07b]/25 bg-[#291e16]/95"}`}
                       >
                         <p
                           className={`mb-3 font-display text-sm font-semibold uppercase tracking-widest ${isLightTheme ? "text-[#8f6d28]" : "text-[#e5c07b]/80"}`}
@@ -1381,39 +1381,39 @@ const App = () => {
                           Getting started
                         </p>
 
-                        <div className="mb-3 rounded-xl border border-[#61afef]/20 bg-[#252b38]/70 p-3">
-                          <p className="mb-1.5 font-body text-xs font-semibold uppercase tracking-wider text-[#61afef]">
+                        <div className="mb-3 rounded-xl border border-[#e29259]/20 bg-(--help-box) p-3">
+                          <p className="mb-1.5 font-body text-xs font-semibold uppercase tracking-wider text-(--help-orange)">
                             1 — Prepare your Takeout data
                           </p>
-                          <ul className="space-y-1.5 font-body text-xs leading-relaxed text-[#c8d0dd]/85">
+                          <ul className="space-y-1.5 font-body text-xs leading-relaxed text-(--help-text)">
                             <li>
                               • Go to{" "}
-                              <span className="text-[#56b6c2]">
+                              <span className="text-(--help-sand)">
                                 takeout.google.com
                               </span>{" "}
                               and request a download of{" "}
-                              <span className="text-[#d7deea]">
+                              <span className="text-(--help-strong)">
                                 Google Photos
                               </span>
                               .
                             </li>
                             <li>
                               • Download the archive(s) and{" "}
-                              <span className="text-[#e5c07b] font-medium">
+                              <span className="text-(--help-gold) font-medium">
                                 extract them
                               </span>{" "}
                               — do not point the app at a .zip or .tgz file.
                             </li>
                             <li>
                               • The extracted folder typically contains a{" "}
-                              <span className="text-[#d7deea]">
+                              <span className="text-(--help-strong)">
                                 Google Photos
                               </span>{" "}
                               subfolder with year-based sub‑folders inside.
                             </li>
                             <li>
                               •{" "}
-                              <span className="text-[#98c379] font-medium">
+                              <span className="text-(--help-green) font-medium">
                                 All child folders are scanned automatically
                               </span>{" "}
                               — you only need to select the top‑level folder.
@@ -1421,57 +1421,57 @@ const App = () => {
                           </ul>
                         </div>
 
-                        <div className="rounded-xl border border-[#c678dd]/20 bg-[#252b38]/70 p-3">
-                          <p className="mb-1.5 font-body text-xs font-semibold uppercase tracking-wider text-[#c678dd]">
+                        <div className="rounded-xl border border-[#f07152]/20 bg-(--help-box) p-3">
+                          <p className="mb-1.5 font-body text-xs font-semibold uppercase tracking-wider text-(--help-coral)">
                             2 — Using the app
                           </p>
-                          <ol className="space-y-1.5 font-body text-xs leading-relaxed text-[#c8d0dd]/85">
+                          <ol className="space-y-1.5 font-body text-xs leading-relaxed text-(--help-text)">
                             <li>
-                              <span className="text-[#d7deea] font-medium">
+                              <span className="text-(--help-strong) font-medium">
                                 ①
                               </span>{" "}
                               Click{" "}
-                              <span className="text-[#d7deea]">
+                              <span className="text-(--help-strong)">
                                 Select Source Takeout Folder
                               </span>{" "}
                               and pick your extracted Takeout directory.
                             </li>
                             <li>
-                              <span className="text-[#d7deea] font-medium">
+                              <span className="text-(--help-strong) font-medium">
                                 ②
                               </span>{" "}
                               Click{" "}
-                              <span className="text-[#d7deea]">
+                              <span className="text-(--help-strong)">
                                 Select Repaired Output Folder
                               </span>{" "}
                               to choose where fixed files will be written.
                             </li>
                             <li>
-                              <span className="text-[#d7deea] font-medium">
+                              <span className="text-(--help-strong) font-medium">
                                 ③
                               </span>{" "}
                               Expand{" "}
-                              <span className="text-[#d7deea]">
+                              <span className="text-(--help-strong)">
                                 Repair options
                               </span>{" "}
                               to enable or disable individual fixes.
                             </li>
                             <li>
-                              <span className="text-[#d7deea] font-medium">
+                              <span className="text-(--help-strong) font-medium">
                                 ④
                               </span>{" "}
                               Click{" "}
-                              <span className="text-[#98c379] font-medium">
+                              <span className="text-(--help-green) font-medium">
                                 Start Repair Run
                               </span>
                               . Progress and logs appear below.
                             </li>
                             <li>
-                              <span className="text-[#d7deea] font-medium">
+                              <span className="text-(--help-strong) font-medium">
                                 ⑤
                               </span>{" "}
                               When done, click{" "}
-                              <span className="text-[#d7deea]">
+                              <span className="text-(--help-strong)">
                                 View Report
                               </span>{" "}
                               to inspect detailed results.
@@ -1484,7 +1484,7 @@ const App = () => {
                           onClick={() => {
                             setIsInfoOpen(false);
                           }}
-                          className={`mt-3 w-full rounded-xl border py-1.5 font-body text-xs transition ${isLightTheme ? "border-[#4f88be]/35 text-[#3f709f] hover:border-[#3f709f]/55 hover:text-[#355f88]" : "border-[#56b6c2]/20 text-[#56b6c2]/70 hover:border-[#56b6c2]/40 hover:text-[#56b6c2]"}`}
+                          className={`mt-3 w-full rounded-xl border py-1.5 font-body text-xs transition ${isLightTheme ? "border-[#b27244]/35 text-[#955d35] hover:border-[#955d35]/55 hover:text-[#7f4f2c]" : "border-[#c49f61]/20 text-[#c49f61]/70 hover:border-[#c49f61]/40 hover:text-[#c49f61]"}`}
                         >
                           Close
                         </button>
@@ -1496,10 +1496,10 @@ const App = () => {
             </div>
             <div className="flex items-start gap-3 sm:items-end">
               <p
-                className={`max-w-sm font-body text-sm ${isLightTheme ? "text-[#4a5e78]" : "text-[#c8d0dd]/80"}`}
+                className={`max-w-sm font-body text-sm ${isLightTheme ? "text-[#6b5849]" : "text-[#d7cec7]/80"}`}
               >
-                A local-first recovery workflow for damaged or messy Takeout
-                exports.
+                Repair and organise your photo library, entirely on your own
+                computer.
               </p>
               <button
                 type="button"
@@ -1514,7 +1514,7 @@ const App = () => {
                     ? "Switch to light theme"
                     : "Switch to dark theme"
                 }
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "border-[#5682b3]/35 bg-[#f4f8ff]/90 text-[#496f99] hover:border-[#3f6894] hover:bg-[#edf4ff] focus-visible:ring-[#4d77a5]/45" : "border-[#61afef]/35 bg-[#232a38]/88 text-[#cdd8e8] hover:border-[#56b6c2]/70 hover:bg-[#2b3446] focus-visible:ring-[#56b6c2]/45"}`}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "border-[#a87049]/35 bg-[#fcf7f3]/90 text-[#905f3e] hover:border-[#8a5733] hover:bg-[#faf2ec] focus-visible:ring-[#9b6641]/45" : "border-[#e29259]/35 bg-[#312820]/88 text-[#e0d5cc] hover:border-[#c49f61]/70 hover:bg-[#3d3128] focus-visible:ring-[#c49f61]/45"}`}
               >
                 {theme === "dark" ? (
                   <Sun className="h-5 w-5" aria-hidden="true" />
@@ -1527,7 +1527,7 @@ const App = () => {
 
           {/* ── Tab bar ──────────────────────────────────────────────────── */}
           <div
-            className={`mt-4 flex rounded-2xl border p-1 ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#f0f5ff]" : "border-[#61afef]/20 bg-[#1f2530]/70"}`}
+            className={`mt-4 flex rounded-2xl border p-1 ${isLightTheme ? "border-[#b47a52]/30 bg-[#faf3ee]" : "border-[#e29259]/20 bg-[#2b231d]/70"}`}
           >
             <button
               type="button"
@@ -1537,12 +1537,12 @@ const App = () => {
               className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-hidden focus-visible:ring-2 ${
                 activeTab === "repair"
                   ? isLightTheme
-                    ? "border border-[#5f8dbf]/25 bg-white text-[#2f3f56] shadow-xs"
-                    : "border border-[#61afef]/25 bg-[#2a3140] text-white shadow-xs"
+                    ? "border border-[#b47a52]/25 bg-white text-[#4b3a2d] shadow-xs"
+                    : "border border-[#e29259]/25 bg-[#392f27] text-white shadow-xs"
                   : isLightTheme
-                    ? "text-[#4a607c] hover:text-[#2f3f56]"
-                    : "text-[#abb2bf]/75 hover:text-[#d7deea]"
-              } focus-visible:ring-[#56b6c2]/45`}
+                    ? "text-[#6e5a4a] hover:text-[#4b3a2d]"
+                    : "text-[#b9b0a9]/75 hover:text-[#e4dcd5]"
+              } focus-visible:ring-[#c49f61]/45`}
             >
               <Wrench className="h-4 w-4" aria-hidden="true" />
               Repair
@@ -1555,12 +1555,12 @@ const App = () => {
               className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-hidden focus-visible:ring-2 ${
                 activeTab === "organise"
                   ? isLightTheme
-                    ? "border border-[#5f8dbf]/25 bg-white text-[#2f3f56] shadow-xs"
-                    : "border border-[#61afef]/25 bg-[#2a3140] text-white shadow-xs"
+                    ? "border border-[#b47a52]/25 bg-white text-[#4b3a2d] shadow-xs"
+                    : "border border-[#e29259]/25 bg-[#392f27] text-white shadow-xs"
                   : isLightTheme
-                    ? "text-[#4a607c] hover:text-[#2f3f56]"
-                    : "text-[#abb2bf]/75 hover:text-[#d7deea]"
-              } focus-visible:ring-[#56b6c2]/45`}
+                    ? "text-[#6e5a4a] hover:text-[#4b3a2d]"
+                    : "text-[#b9b0a9]/75 hover:text-[#e4dcd5]"
+              } focus-visible:ring-[#c49f61]/45`}
             >
               <Layers2 className="h-4 w-4" aria-hidden="true" />
               Organise
@@ -1578,7 +1578,7 @@ const App = () => {
                       void handleInputFolderSelect();
                     }}
                     disabled={isProcessing}
-                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f9fbff]/88 hover:border-[#6f6ed0]/58 hover:bg-[#f0f5ff]" : "border-[#61afef]/25 bg-[#2a3140]/70 hover:border-[#c678dd]/65 hover:bg-[#31394b]/85"}`}
+                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-[#e29259]/25 bg-[#392f27]/70 hover:border-[#f07152]/65 hover:bg-[#43372d]/85"}`}
                   >
                     <p
                       className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
@@ -1587,7 +1587,7 @@ const App = () => {
                       Select Source Folder
                     </p>
                     <p
-                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#4b607c]" : "text-[#abb2bf]/85"}`}
+                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#b9b0a9]/85"}`}
                     >
                       {selectedInputFolder
                         ? selectedInputFolder
@@ -1601,7 +1601,7 @@ const App = () => {
                       void handleOutputFolderSelect();
                     }}
                     disabled={isProcessing}
-                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f9fbff]/88 hover:border-[#6f6ed0]/58 hover:bg-[#f0f5ff]" : "border-[#61afef]/25 bg-[#2a3140]/70 hover:border-[#c678dd]/65 hover:bg-[#31394b]/85"}`}
+                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-[#e29259]/25 bg-[#392f27]/70 hover:border-[#f07152]/65 hover:bg-[#43372d]/85"}`}
                   >
                     <p
                       className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
@@ -1610,7 +1610,7 @@ const App = () => {
                       Select Output Folder
                     </p>
                     <p
-                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#4b607c]" : "text-[#abb2bf]/85"}`}
+                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#b9b0a9]/85"}`}
                     >
                       {selectedOutputFolder
                         ? selectedOutputFolder
@@ -1620,10 +1620,10 @@ const App = () => {
                 </div>
 
                 <aside
-                  className={`rounded-2xl border p-3 ${isLightTheme ? "border-[#7d78d2]/35 bg-[#f6f9ff]/92" : "border-[#c678dd]/35 bg-[#252b38]/70"}`}
+                  className={`rounded-2xl border p-3 ${isLightTheme ? "border-[#c16c28]/35 bg-[#fcf8f5]/92" : "border-[#f07152]/35 bg-[#322922]/70"}`}
                 >
                   <p
-                    className={`mb-2 px-1 font-body text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#6d67bc]" : "text-[#c678dd]/90"}`}
+                    className={`mb-2 px-1 font-body text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#ac5c17]" : "text-[#f07152]/90"}`}
                   >
                     Repair actions
                   </p>
@@ -1647,7 +1647,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1666,17 +1666,17 @@ const App = () => {
                           </span>
                           <div className="relative ml-0.5 inline-flex items-center gap-2">
                             <span
-                              className={`font-body text-lg ${isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"}`}
+                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
                             >
                               Restore metadata
                             </span>
                             <span className="group/metadata-help relative inline-flex h-5 w-5 items-center justify-center">
                               <Info
-                                className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                 aria-hidden="true"
                               />
                               <span
-                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/metadata-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/metadata-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                               >
                                 Restores sidecar-based metadata by:
                                 <br />
@@ -1723,7 +1723,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1742,17 +1742,17 @@ const App = () => {
                           </span>
                           <div className="relative ml-0.5 inline-flex items-center gap-2">
                             <span
-                              className={`font-body text-lg ${isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"}`}
+                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
                             >
                               Ignore 0,0 geolocation values
                             </span>
                             <span className="group/geo-zero-help relative inline-flex h-5 w-5 items-center justify-center">
                               <Info
-                                className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                 aria-hidden="true"
                               />
                               <span
-                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/geo-zero-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/geo-zero-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                               >
                                 Google Takeout often stores missing locations as
                                 0,0. When this option is on, these placeholder
@@ -1776,7 +1776,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1795,17 +1795,17 @@ const App = () => {
                           </span>
                           <div className="relative ml-0.5 inline-flex items-center gap-2">
                             <span
-                              className={`font-body text-lg ${isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"}`}
+                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
                             >
                               Match .json to edited and copied files
                             </span>
                             <span className="group/variant-help relative inline-flex h-5 w-5 items-center justify-center">
                               <Info
-                                className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                 aria-hidden="true"
                               />
                               <span
-                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/variant-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/variant-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                               >
                                 When enabled, if a sidecar JSON (JSON file
                                 provided by Google Takeout) is matched for an
@@ -1836,7 +1836,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1854,7 +1854,7 @@ const App = () => {
                             </svg>
                           </span>
                           <span
-                            className={`font-body text-lg ${isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"}`}
+                            className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
                           >
                             Create year-month subfolders
                           </span>
@@ -1875,7 +1875,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1893,7 +1893,7 @@ const App = () => {
                             </svg>
                           </span>
                           <span
-                            className={`font-body text-lg ${isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"}`}
+                            className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
                           >
                             Create year subfolders only
                           </span>
@@ -1938,7 +1938,7 @@ const App = () => {
                       !selectedInputFolder ||
                       !selectedOutputFolder
                     }
-                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-3 font-display text-xl font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0] disabled:cursor-not-allowed disabled:text-[#8f97a6] ${isLightTheme ? "disabled:from-[#c6cdd8] disabled:via-[#c6cdd8] disabled:to-[#c6cdd8]" : "disabled:from-[#5a6271] disabled:via-[#5a6271] disabled:to-[#5a6271] disabled:text-[#c5ccd9]"} ${isReadyToStartStatus && !isProcessing ? "ready-start-glow" : ""}`}
+                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-4 py-3 font-display text-xl font-semibold text-[#251e18] transition hover:from-[#ddba81] hover:via-[#f3aa78] hover:to-[#fe977e] disabled:cursor-not-allowed disabled:text-[#9f958d] ${isLightTheme ? "disabled:from-[#d3cbc5] disabled:via-[#d3cbc5] disabled:to-[#d3cbc5]" : "disabled:from-[#6a6058] disabled:via-[#6a6058] disabled:to-[#6a6058] disabled:text-[#d3cac3]"} ${isReadyToStartStatus && !isProcessing ? "ready-start-glow" : ""}`}
                   >
                     {isProcessing ? (
                       <LoaderCircle
@@ -1974,15 +1974,15 @@ const App = () => {
                 </div>
 
                 <div
-                  className={`rounded-2xl border px-4 py-3 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff]/90" : "border-[#61afef]/30 bg-[#252b38]/75"}`}
+                  className={`rounded-2xl border px-4 py-3 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90" : "border-[#e29259]/30 bg-[#322922]/75"}`}
                 >
                   <p
-                    className={`font-body text-sm ${isLightTheme ? "text-[#3b6ea8]" : "text-[#61afef]/85"}`}
+                    className={`font-body text-sm ${isLightTheme ? "text-[#9a5927]" : "text-[#e29259]/85"}`}
                   >
                     Status
                   </p>
                   <p
-                    className={`truncate font-body text-base ${isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"}`}
+                    className={`truncate font-body text-base ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
                   >
                     {statusText}
                   </p>
@@ -1992,7 +1992,7 @@ const App = () => {
                   <button
                     type="button"
                     onClick={handleResetQueue}
-                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#7c79cf]/35 bg-[#eceeff] text-[#554f99] hover:border-[#6c68bd]/65 hover:bg-[#e2e6ff]" : "border-[#c678dd]/35 bg-[#c678dd]/10 text-[#ead8ff] hover:border-[#c678dd]/70 hover:bg-[#c678dd]/20"}`}
+                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-[#f07152]/35 bg-[#f07152]/10 text-[#f5dbc8] hover:border-[#f07152]/70 hover:bg-[#f07152]/20"}`}
                   >
                     <RotateCcw className="h-5 w-5" aria-hidden="true" />
                     Start new process queue
@@ -2005,7 +2005,7 @@ const App = () => {
                     onClick={() => {
                       setIsReportOpen(true);
                     }}
-                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff]/90 text-[#2f3f56] hover:border-[#6f6ed0]/58 hover:bg-[#edf3ff]" : "border-[#61afef]/30 bg-[#252b38]/75 text-[#d7deea] hover:border-[#c678dd]/60 hover:bg-[#30384a]/85"}`}
+                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5] hover:border-[#f07152]/60 hover:bg-[#42362c]/85"}`}
                   >
                     <FileText className="h-5 w-5" aria-hidden="true" />
                     View report
@@ -2015,16 +2015,16 @@ const App = () => {
 
               <div className="mt-4">
                 <div
-                  className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(97,175,239,0.14)] ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#edf3ff]" : "border-[#61afef]/35 bg-[#252b38]/95"}`}
+                  className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(226,146,89,0.14)] ${isLightTheme ? "border-[#b47a52]/35 bg-[#f9f1eb]" : "border-[#e29259]/35 bg-[#322922]/95"}`}
                 >
                   <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-[#ffffff]/5 to-transparent" />
                   <div
-                    className="h-full rounded-full bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] shadow-[0_0_16px_rgba(97,175,239,0.42)] transition-all duration-500 ease-out"
+                    className="h-full rounded-full bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] shadow-[0_0_16px_rgba(226,146,89,0.42)] transition-all duration-500 ease-out"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
                 <p
-                  className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#445873]" : "text-[#abb2bf]/90"}`}
+                  className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#665243]" : "text-[#b9b0a9]/90"}`}
                 >
                   {percent}%
                 </p>
@@ -2039,7 +2039,7 @@ const App = () => {
                   </p>
                 ) : (
                   <p
-                    className={`font-body text-sm ${isLightTheme ? "text-[#5a6b82]" : "text-[#abb2bf]/75"}`}
+                    className={`font-body text-sm ${isLightTheme ? "text-[#776659]" : "text-[#b9b0a9]/75"}`}
                   >
                     No warnings.
                   </p>
@@ -2048,12 +2048,12 @@ const App = () => {
 
               <div
                 ref={logsContainerRef}
-                className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#f6f9ff]/92" : "border-[#61afef]/25 bg-[#1b202c]/80"}`}
+                className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#b47a52]/30 bg-[#fcf8f5]/92" : "border-[#e29259]/25 bg-[#261e18]/80"}`}
               >
                 {logs.length === 0 ? (
                   <div className="flex h-full items-center justify-center text-center">
                     <p
-                      className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#5d708b]" : "text-[#95a2b5]"}`}
+                      className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#7e6a5b]" : "text-[#ac9e94]"}`}
                     >
                       Activity logs will appear here.
                     </p>
@@ -2073,7 +2073,7 @@ const App = () => {
                       >
                         <div className="flex items-start gap-2.5">
                           <div
-                            className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#4d6586]/15 bg-[#edf3ff]" : "border-white/10 bg-[#1f2430]/80"}`}
+                            className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#765e4b]/15 bg-[#f9f1eb]" : "border-white/10 bg-[#2a221c]/80"}`}
                           >
                             <visuals.Icon
                               className={`${visuals.iconClassName} h-4 w-4`}
@@ -2112,7 +2112,7 @@ const App = () => {
                       void handleOrgFolderSelect();
                     }}
                     disabled={isOrgProcessing}
-                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f9fbff]/88 hover:border-[#6f6ed0]/58 hover:bg-[#f0f5ff]" : "border-[#61afef]/25 bg-[#2a3140]/70 hover:border-[#c678dd]/65 hover:bg-[#31394b]/85"}`}
+                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-[#e29259]/25 bg-[#392f27]/70 hover:border-[#f07152]/65 hover:bg-[#43372d]/85"}`}
                   >
                     <p
                       className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
@@ -2121,7 +2121,7 @@ const App = () => {
                       Select Folder to Organise
                     </p>
                     <p
-                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#4b607c]" : "text-[#abb2bf]/85"}`}
+                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#b9b0a9]/85"}`}
                     >
                       {orgSelectedFolder ?? "No folder selected"}
                     </p>
@@ -2149,11 +2149,11 @@ const App = () => {
                                 Flatten all data to selected folder
                                 <span className="group/org-flatten-all-help relative inline-flex h-5 w-5 items-center justify-center">
                                   <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                     aria-hidden="true"
                                   />
                                   <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-flatten-all-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-flatten-all-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                                   >
                                     Recursively moves every file from all
                                     sub-folders directly into the selected
@@ -2178,11 +2178,11 @@ const App = () => {
                                 Flatten data into halves
                                 <span className="group/org-halves-help relative inline-flex h-5 w-5 items-center justify-center">
                                   <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                     aria-hidden="true"
                                   />
                                   <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-halves-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-halves-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                                   >
                                     Recursively scans the selected folder and
                                     creates two sub-folders named{" "}
@@ -2210,11 +2210,11 @@ const App = () => {
                                 Arrange into year/month folders
                                 <span className="group/org-year-month-help relative inline-flex h-5 w-5 items-center justify-center">
                                   <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                     aria-hidden="true"
                                   />
                                   <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-year-month-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-year-month-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                                   >
                                     Moves all media files into{" "}
                                     <strong>YYYY/MM</strong> sub-folders based
@@ -2239,11 +2239,11 @@ const App = () => {
                                 Write modified date to created date
                                 <span className="group/org-mod-to-created-help relative inline-flex h-5 w-5 items-center justify-center">
                                   <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                     aria-hidden="true"
                                   />
                                   <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-mod-to-created-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-mod-to-created-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                                   >
                                     Scans all media files in the selected folder
                                     recursively and sets the created date equal
@@ -2268,11 +2268,11 @@ const App = () => {
                                 Write created date to modified date
                                 <span className="group/org-created-to-mod-help relative inline-flex h-5 w-5 items-center justify-center">
                                   <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                     aria-hidden="true"
                                   />
                                   <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-created-to-mod-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-created-to-mod-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                                   >
                                     Scans all media files in the selected folder
                                     recursively and sets the modified date equal
@@ -2297,11 +2297,11 @@ const App = () => {
                                 Coerce dates to lowest value
                                 <span className="group/org-coerce-help relative inline-flex h-5 w-5 items-center justify-center">
                                   <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                     aria-hidden="true"
                                   />
                                   <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-coerce-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-coerce-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                                   >
                                     Scans all media files in the selected folder
                                     recursively, compares the created and
@@ -2346,11 +2346,11 @@ const App = () => {
                               Create temporary folder for review
                               <span className="group/org-temp-help relative inline-flex h-5 w-5 items-center justify-center">
                                 <Info
-                                  className={`h-4 w-4 ${isLightTheme ? "text-[#5b7ea7]" : "text-[#8dbde8]"}`}
+                                  className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
                                   aria-hidden="true"
                                 />
                                 <span
-                                  className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-temp-help:opacity-100 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff] text-[#395170]" : "border-[#61afef]/30 bg-[#1f2634]/95 text-[#c7d4e7]"}`}
+                                  className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-temp-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
                                 >
                                   Runs organisation in a temporary folder
                                   inside your selected directory so you can
@@ -2391,7 +2391,7 @@ const App = () => {
                       !orgSelectedFolder ||
                       !hasFolderActionSelected
                     }
-                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-3 font-display text-xl font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0] disabled:cursor-not-allowed disabled:text-[#8f97a6] ${isLightTheme ? "disabled:from-[#c6cdd8] disabled:via-[#c6cdd8] disabled:to-[#c6cdd8]" : "disabled:from-[#5a6271] disabled:via-[#5a6271] disabled:to-[#5a6271] disabled:text-[#c5ccd9]"}`}
+                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-4 py-3 font-display text-xl font-semibold text-[#251e18] transition hover:from-[#ddba81] hover:via-[#f3aa78] hover:to-[#fe977e] disabled:cursor-not-allowed disabled:text-[#9f958d] ${isLightTheme ? "disabled:from-[#d3cbc5] disabled:via-[#d3cbc5] disabled:to-[#d3cbc5]" : "disabled:from-[#6a6058] disabled:via-[#6a6058] disabled:to-[#6a6058] disabled:text-[#d3cac3]"}`}
                   >
                     {isOrgProcessing ? (
                       <LoaderCircle
@@ -2405,15 +2405,15 @@ const App = () => {
                   </button>
 
                   <div
-                    className={`rounded-2xl border px-4 py-3 ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff]/90" : "border-[#61afef]/30 bg-[#252b38]/75"}`}
+                    className={`rounded-2xl border px-4 py-3 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90" : "border-[#e29259]/30 bg-[#322922]/75"}`}
                   >
                     <p
-                      className={`font-body text-sm ${isLightTheme ? "text-[#3b6ea8]" : "text-[#61afef]/85"}`}
+                      className={`font-body text-sm ${isLightTheme ? "text-[#9a5927]" : "text-[#e29259]/85"}`}
                     >
                       Status
                     </p>
                     <p
-                      className={`truncate font-body text-base ${isLightTheme ? "text-[#2f3f56]" : "text-[#d7deea]"}`}
+                      className={`truncate font-body text-base ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
                     >
                       {orgStatusText}
                     </p>
@@ -2423,7 +2423,7 @@ const App = () => {
                     <button
                       type="button"
                       onClick={handleOrgResetQueue}
-                      className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#7c79cf]/35 bg-[#eceeff] text-[#554f99] hover:border-[#6c68bd]/65 hover:bg-[#e2e6ff]" : "border-[#c678dd]/35 bg-[#c678dd]/10 text-[#ead8ff] hover:border-[#c678dd]/70 hover:bg-[#c678dd]/20"}`}
+                      className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-[#f07152]/35 bg-[#f07152]/10 text-[#f5dbc8] hover:border-[#f07152]/70 hover:bg-[#f07152]/20"}`}
                     >
                       <RotateCcw className="h-5 w-5" aria-hidden="true" />
                       Organise another folder
@@ -2436,7 +2436,7 @@ const App = () => {
                       onClick={() => {
                         setOrgIsReportOpen(true);
                       }}
-                      className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff]/90 text-[#2f3f56] hover:border-[#6f6ed0]/58 hover:bg-[#edf3ff]" : "border-[#61afef]/30 bg-[#252b38]/75 text-[#d7deea] hover:border-[#c678dd]/60 hover:bg-[#30384a]/85"}`}
+                      className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5] hover:border-[#f07152]/60 hover:bg-[#42362c]/85"}`}
                     >
                       <FileText className="h-5 w-5" aria-hidden="true" />
                       View organise report
@@ -2446,16 +2446,16 @@ const App = () => {
 
                 <div className="mt-4">
                   <div
-                    className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(97,175,239,0.14)] ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#edf3ff]" : "border-[#61afef]/35 bg-[#252b38]/95"}`}
+                    className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(226,146,89,0.14)] ${isLightTheme ? "border-[#b47a52]/35 bg-[#f9f1eb]" : "border-[#e29259]/35 bg-[#322922]/95"}`}
                   >
                     <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-[#ffffff]/5 to-transparent" />
                     <div
-                      className="h-full rounded-full bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] shadow-[0_0_16px_rgba(97,175,239,0.42)] transition-all duration-500 ease-out"
+                      className="h-full rounded-full bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] shadow-[0_0_16px_rgba(226,146,89,0.42)] transition-all duration-500 ease-out"
                       style={{ width: `${orgPercent}%` }}
                     />
                   </div>
                   <p
-                    className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#445873]" : "text-[#abb2bf]/90"}`}
+                    className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#665243]" : "text-[#b9b0a9]/90"}`}
                   >
                     {orgPercent}%
                   </p>
@@ -2470,7 +2470,7 @@ const App = () => {
                     </p>
                   ) : (
                     <p
-                      className={`font-body text-sm ${isLightTheme ? "text-[#5a6b82]" : "text-[#abb2bf]/75"}`}
+                      className={`font-body text-sm ${isLightTheme ? "text-[#776659]" : "text-[#b9b0a9]/75"}`}
                     >
                       No warnings.
                     </p>
@@ -2479,12 +2479,12 @@ const App = () => {
 
                 <div
                   ref={orgLogsContainerRef}
-                  className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#f6f9ff]/92" : "border-[#61afef]/25 bg-[#1b202c]/80"}`}
+                  className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#b47a52]/30 bg-[#fcf8f5]/92" : "border-[#e29259]/25 bg-[#261e18]/80"}`}
                 >
                   {orgLogs.length === 0 ? (
                     <div className="flex h-full items-center justify-center text-center">
                       <p
-                        className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#5d708b]" : "text-[#95a2b5]"}`}
+                        className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#7e6a5b]" : "text-[#ac9e94]"}`}
                       >
                         Activity logs will appear here.
                       </p>
@@ -2504,7 +2504,7 @@ const App = () => {
                         >
                           <div className="flex items-start gap-2.5">
                             <div
-                              className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#4d6586]/15 bg-[#edf3ff]" : "border-white/10 bg-[#1f2430]/80"}`}
+                              className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#765e4b]/15 bg-[#f9f1eb]" : "border-white/10 bg-[#2a221c]/80"}`}
                             >
                               <visuals.Icon
                                 className={`${visuals.iconClassName} h-4 w-4`}
@@ -2576,7 +2576,7 @@ const App = () => {
         >
           <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay
-              className={`fixed inset-0 z-60 backdrop-blur-xs ${isLightTheme ? "bg-[#d6e1f2]/55" : "bg-slate-950/75"}`}
+              className={`fixed inset-0 z-60 backdrop-blur-xs ${isLightTheme ? "bg-[#eaded4]/55" : "bg-stone-950/75"}`}
             />
             <DialogPrimitive.Content
               onEscapeKeyDown={(event) => {
@@ -2588,18 +2588,18 @@ const App = () => {
               onInteractOutside={(event) => {
                 event.preventDefault();
               }}
-              className={`fixed left-1/2 top-1/2 z-70 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border shadow-[0_24px_100px_-24px_rgba(14,165,233,0.45)] ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#f8fbff]" : "border-cyan-300/20 bg-slate-950"}`}
+              className={`fixed left-1/2 top-1/2 z-70 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border shadow-[0_24px_100px_-24px_rgba(222,125,48,0.45)] ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdfaf8]" : "border-orange-300/20 bg-stone-950"}`}
             >
               <div
-                className={`border-b px-6 py-5 ${isLightTheme ? "border-[#5f8dbf]/20" : "border-cyan-100/10"}`}
+                className={`border-b px-6 py-5 ${isLightTheme ? "border-[#b47a52]/20" : "border-orange-100/10"}`}
               >
                 <DialogPrimitive.Title
-                  className={`font-display text-2xl font-semibold ${isLightTheme ? "text-[#2f3f56]" : "text-white"}`}
+                  className={`font-display text-2xl font-semibold ${isLightTheme ? "text-[#4b3a2d]" : "text-white"}`}
                 >
                   {confirmationDialog.title}
                 </DialogPrimitive.Title>
                 <DialogPrimitive.Description
-                  className={`mt-1 text-sm ${isLightTheme ? "text-[#4d6482]" : "text-cyan-100/70"}`}
+                  className={`mt-1 text-sm ${isLightTheme ? "text-[#735d4c]" : "text-orange-100/70"}`}
                 >
                   {confirmationDialog.message}
                 </DialogPrimitive.Description>
@@ -2610,7 +2610,7 @@ const App = () => {
                   onClick={() => {
                     resolveConfirmation(false);
                   }}
-                  className={`rounded-2xl border px-4 py-2 font-display text-base font-semibold transition ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#f8fbff]/90 text-[#2f3f56] hover:border-[#6f6ed0]/58 hover:bg-[#edf3ff]" : "border-[#61afef]/30 bg-[#252b38]/75 text-[#d7deea] hover:border-[#c678dd]/60 hover:bg-[#30384a]/85"}`}
+                  className={`rounded-2xl border px-4 py-2 font-display text-base font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5] hover:border-[#f07152]/60 hover:bg-[#42362c]/85"}`}
                 >
                   {confirmationDialog.cancelLabel}
                 </button>
@@ -2619,7 +2619,7 @@ const App = () => {
                   onClick={() => {
                     resolveConfirmation(true);
                   }}
-                  className="rounded-2xl bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-2 font-display text-base font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0]"
+                  className="rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-4 py-2 font-display text-base font-semibold text-[#251e18] transition hover:from-[#ddba81] hover:via-[#f3aa78] hover:to-[#fe977e]"
                 >
                   {confirmationDialog.confirmLabel}
                 </button>
