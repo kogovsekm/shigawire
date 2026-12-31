@@ -31,6 +31,17 @@ published release, go to Phase 2. Otherwise start Phase 1.
    ```markdown
    ## What's new in <version>
 
+   ### Downloads
+
+   | Platform | File |
+   |---|---|
+   | Windows (x64 and ARM) | [Shigawire-Setup-<version>.exe](https://github.com/kogovsekm/shigawire/releases/download/v<version>/Shigawire-Setup-<version>.exe) |
+   | macOS, Apple Silicon | [Shigawire-<version>-arm64.dmg](https://github.com/kogovsekm/shigawire/releases/download/v<version>/Shigawire-<version>-arm64.dmg) |
+   | macOS, Intel | [Shigawire-<version>-x64.dmg](https://github.com/kogovsekm/shigawire/releases/download/v<version>/Shigawire-<version>-x64.dmg) |
+   | Linux x64 | [Shigawire-<version>-x86_64.AppImage](https://github.com/kogovsekm/shigawire/releases/download/v<version>/Shigawire-<version>-x86_64.AppImage) |
+   | Linux ARM64 | [Shigawire-<version>-arm64.AppImage](https://github.com/kogovsekm/shigawire/releases/download/v<version>/Shigawire-<version>-arm64.AppImage) |
+   | Checksums | [SHA256SUMS.txt](https://github.com/kogovsekm/shigawire/releases/download/v<version>/SHA256SUMS.txt) |
+
    ### Added
 
    - **Feature name** — what the user can now do.
@@ -40,7 +51,8 @@ published release, go to Phase 2. Otherwise start Phase 1.
    - **Problem** — what used to go wrong and what happens now.
    ```
 
-   Omit empty sections and internal changes.
+   The Downloads table is always included, with `<version>` filled in. Omit other
+   empty sections and internal changes.
 7. Show the diff and suggest the commit message `release: <version>`. **Stop here.**
 
 ## Phase 2: build, draft, publish
