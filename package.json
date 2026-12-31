@@ -1,7 +1,7 @@
 {
   "name": "shigawire",
   "private": true,
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Desktop photo manager that repairs and organises your library, including Google Takeout exports, entirely on your computer.",
   "author": "Matija Kogovsek",
   "license": "MIT",
