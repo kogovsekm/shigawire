@@ -4,15 +4,18 @@ import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, screen, shell } from "electron";
 
 import {
-  finalizeTempOrganise,
   processTakeoutFolder,
-  postProcessFolder,
   validateProcessPaths,
 } from "./processor.js";
+import { finalizeTempOrganise } from "./reviewCopy.js";
+import {
+  postProcessFolder,
+  previewOrganise,
+} from "./organise.js";
+import { parseOrganiseRequest } from "./organisePlan.js";
 import { checkForUpdate, installUpdate } from "./updater.js";
 import type {
   FinalizeTempOrganiseRequest,
-  PostProcessRequest,
   ProcessOptions,
   ProcessRequest,
   ProgressUpdate,
@@ -24,7 +27,7 @@ const __dirname = path.dirname(__filename);
 let mainWindow: BrowserWindow | null = null;
 let activeRepairAbortController: AbortController | null = null;
 const trustedPaths = new Set<string>();
-let activeOrganiseCount = 0;
+let isOrganiseRunning = false;
 
 /**
  * @description Validates that a value is a string with reasonable length.
@@ -68,67 +71,15 @@ const isValidProcessOptions = (options: unknown): options is ProcessOptions => {
 
   const obj = options as Record<string, unknown>;
   return (
-    typeof obj.writeMetadata === "boolean" &&
-    typeof obj.createYearMonthSubfolders === "boolean" &&
-    typeof obj.createYearSubfoldersOnly === "boolean" &&
     typeof obj.ignoreZeroCoordinates === "boolean"
   );
 };
 
 /**
- * @description Validates that a value is either undefined or a boolean.
- * @param value Value to check.
- * @returns True when value is undefined or a strict boolean.
+ * @description Validates the payload for applying a reviewed copy.
+ * @param request Untrusted payload.
+ * @returns True when both paths are usable strings.
  */
-const isOptionalBoolean = (value: unknown): boolean =>
-  value === undefined || typeof value === "boolean";
-
-/**
- * @description Validates PostProcessRequest payload structure.
- * @param request Request to validate.
- * @returns True when request has valid structure.
- */
-const isValidPostProcessRequest = (
-  request: unknown,
-): request is PostProcessRequest => {
-  if (typeof request !== "object" || request === null) {
-    return false;
-  }
-
-  const obj = request as Record<string, unknown>;
-  const hasValidTargetPath = isValidPath(obj.targetPath);
-
-  if (typeof obj.options !== "object" || obj.options === null) {
-    return false;
-  }
-
-  const opts = obj.options as Record<string, unknown>;
-
-  const folderActionCount = [
-    opts.flattenMonthsToYears,
-    opts.flattenAllToRoot,
-    opts.flattenIntoHalves,
-    opts.arrangeIntoYearMonth,
-    opts.writeModifiedToCreated,
-    opts.writeCreatedToModified,
-    opts.coerceBothToLowest,
-  ].filter(Boolean).length;
-
-  const hasValidOptions =
-    typeof opts.flattenMonthsToYears === "boolean" &&
-    typeof opts.flattenAllToRoot === "boolean" &&
-    typeof opts.removeEmptyFolders === "boolean" &&
-    isOptionalBoolean(opts.flattenIntoHalves) &&
-    isOptionalBoolean(opts.createTempFolderForReview) &&
-    isOptionalBoolean(opts.writeModifiedToCreated) &&
-    isOptionalBoolean(opts.writeCreatedToModified) &&
-    isOptionalBoolean(opts.coerceBothToLowest) &&
-    isOptionalBoolean(opts.arrangeIntoYearMonth) &&
-    folderActionCount <= 1;
-
-  return hasValidTargetPath && hasValidOptions;
-};
-
 const isValidFinalizeTempOrganiseRequest = (
   request: unknown,
 ): request is FinalizeTempOrganiseRequest => {
@@ -141,16 +92,24 @@ const isValidFinalizeTempOrganiseRequest = (
 };
 
 /**
- * @description Runs a folder-changing organise task while marking the app as busy.
+ * @description Runs a folder-changing organise task, one at a time: two at once could
+ * move each other's files.
  * @param task Work that moves or rewrites files.
  * @returns The task result.
+ * @throws When another organise task is still running.
  */
-const trackOrganiseTask = async <T>(task: () => Promise<T>): Promise<T> => {
-  activeOrganiseCount += 1;
+const runExclusiveOrganiseTask = async <T>(
+  task: () => Promise<T>,
+): Promise<T> => {
+  if (isOrganiseRunning) {
+    throw new Error("An organise run is already active. Please wait for it.");
+  }
+
+  isOrganiseRunning = true;
   try {
     return await task();
   } finally {
-    activeOrganiseCount -= 1;
+    isOrganiseRunning = false;
   }
 };
 
@@ -329,12 +288,22 @@ app.whenReady().then(() => {
     },
   );
 
-  ipcMain.handle("takeout:post-process", async (_event, request: unknown) => {
-    if (!isValidPostProcessRequest(request)) {
-      throw new Error("Invalid post-process request payload structure.");
+  ipcMain.handle("takeout:preview-organise", async (_event, value: unknown) => {
+    const request = parseOrganiseRequest(value);
+    if (!request) {
+      throw new Error("Invalid organise request payload structure.");
     }
 
-    return trackOrganiseTask(() =>
+    return previewOrganise(request);
+  });
+
+  ipcMain.handle("takeout:post-process", async (_event, value: unknown) => {
+    const request = parseOrganiseRequest(value);
+    if (!request) {
+      throw new Error("Invalid organise request payload structure.");
+    }
+
+    return runExclusiveOrganiseTask(() =>
       postProcessFolder(request, sendOrganiseProgress),
     );
   });
@@ -348,8 +317,12 @@ app.whenReady().then(() => {
         );
       }
 
-      return trackOrganiseTask(() =>
-        finalizeTempOrganise(request.targetPath, request.tempFolderPath),
+      return runExclusiveOrganiseTask(() =>
+        finalizeTempOrganise({
+          targetPath: request.targetPath,
+          tempFolderPath: request.tempFolderPath,
+          trashItem: (folderPath) => shell.trashItem(folderPath),
+        }),
       );
     },
   );
@@ -395,7 +368,7 @@ app.whenReady().then(() => {
   ipcMain.handle("update:check", () => checkForUpdate());
 
   ipcMain.handle("update:install", async () => {
-    if (activeRepairAbortController || activeOrganiseCount > 0) {
+    if (activeRepairAbortController || isOrganiseRunning) {
       throw new Error("Cannot update while files are being processed.");
     }
 

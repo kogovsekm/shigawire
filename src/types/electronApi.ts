@@ -1,7 +1,4 @@
 export type ProcessOptions = {
-  writeMetadata: boolean;
-  createYearMonthSubfolders: boolean;
-  createYearSubfoldersOnly: boolean;
   ignoreZeroCoordinates: boolean;
   matchVariantSidecars: boolean;
 };
@@ -81,33 +78,63 @@ export type ProcessSummary = {
   report: ProcessReport;
 };
 
-export type HalvesSplitReport = {
-  h1FileCount: number;
-  h2FileCount: number;
-  h1SizeBytes: number;
-  h2SizeBytes: number;
-};
-
 export type TimestampSyncReport = {
   processedCount: number;
   successCount: number;
 };
 
-export type PostProcessOptions = {
-  flattenMonthsToYears: boolean;
-  flattenAllToRoot: boolean;
+export type DateStep =
+  | "keep"
+  | "modifiedToCreated"
+  | "createdToModified"
+  | "earliest";
+
+export type ArrangeStep =
+  | "keep"
+  | "yearMonth"
+  | "year"
+  | "mergeMonths"
+  | "flattenAll";
+
+export type SplitScope = "perFolder" | "together";
+
+export type SplitStep =
+  | { kind: "none" }
+  | { kind: "bySize" | "byCount"; folders: number; scope: SplitScope }
+  | { kind: "maxFiles"; filesPerFolder: number; scope: SplitScope };
+
+export type OrganiseRecipe = {
+  dates: DateStep;
+  arrange: ArrangeStep;
+  split: SplitStep;
   removeEmptyFolders: boolean;
-  createTempFolderForReview?: boolean;
-  flattenIntoHalves?: boolean;
-  writeModifiedToCreated?: boolean;
-  writeCreatedToModified?: boolean;
-  coerceBothToLowest?: boolean;
-  arrangeIntoYearMonth?: boolean;
+  reviewCopy: boolean;
 };
 
-export type PostProcessRequest = {
+export type OrganiseRequest = {
   targetPath: string;
-  options: PostProcessOptions;
+  recipe: OrganiseRecipe;
+};
+
+export type ResultFolder = {
+  folder: string;
+  fileCount: number;
+  sizeBytes: number;
+};
+
+export type SplitCorrection = {
+  folder: string;
+  requested: number;
+  applied: number;
+};
+
+export type OrganisePreview = {
+  folders: Array<ResultFolder>;
+  jsonCount: number;
+  moveCount: number;
+  dateCount: number;
+  emptyFolderCount: number;
+  corrections: Array<SplitCorrection>;
 };
 
 export type PostProcessReport = {
@@ -116,7 +143,7 @@ export type PostProcessReport = {
   removedFoldersCount: number;
   problemFiles: Array<ProblemFile>;
   tempFolderPath?: string;
-  halvesReport?: HalvesSplitReport;
+  resultFolders?: Array<ResultFolder>;
   timestampSyncReport?: TimestampSyncReport;
 };
 
@@ -134,6 +161,8 @@ export type FinalizeTempOrganiseRequest = {
 export type FinalizeTempOrganiseResult = {
   applied: boolean;
   targetPath: string;
+  /** Set when the Trash refused the replaced originals, which stay here. */
+  originalsFolderPath?: string;
 };
 
 export type AvailableUpdate = {
@@ -157,8 +186,9 @@ export type TakeoutApi = {
     report: ProcessSummary,
   ) => Promise<boolean>;
   onProgress: (listener: (payload: ProgressUpdate) => void) => () => void;
+  previewOrganise: (request: OrganiseRequest) => Promise<OrganisePreview>;
   postProcessFolder: (
-    request: PostProcessRequest,
+    request: OrganiseRequest,
   ) => Promise<PostProcessSummary>;
   onOrganiseProgress: (
     listener: (payload: ProgressUpdate) => void,

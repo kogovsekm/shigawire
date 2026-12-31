@@ -47,12 +47,11 @@ vi.mock("exiftool-vendored", () => {
   };
 });
 
-const {
-  processTakeoutFolder,
-  PROCESS_ABORTED_MESSAGE,
-  finalizeTempOrganise,
-  postProcessFolder,
-} = await import("./processor.js");
+const { processTakeoutFolder, PROCESS_ABORTED_MESSAGE } = await import(
+  "./processor.js"
+);
+const { postProcessFolder } = await import("./organise.js");
+const { finalizeTempOrganise } = await import("./reviewCopy.js");
 
 const createTempDir = async (name: string): Promise<string> => {
   return fs.mkdtemp(path.join(os.tmpdir(), `${name}-`));
@@ -96,9 +95,6 @@ describe("processTakeoutFolder", () => {
         inputPath: "/this/path/does/not/exist",
         outputPath: "/tmp",
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: true,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -125,9 +121,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: false,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -159,9 +152,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: false,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -191,9 +181,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -231,9 +218,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: false,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -269,9 +253,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -315,9 +296,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -356,9 +334,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: false,
         },
@@ -390,9 +365,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -424,9 +396,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -459,9 +428,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -494,9 +460,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -526,9 +489,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -565,9 +525,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: true,
           matchVariantSidecars: true,
         },
@@ -618,9 +575,6 @@ describe("processTakeoutFolder", () => {
         inputPath,
         outputPath,
         options: {
-          writeMetadata: true,
-          createYearMonthSubfolders: false,
-          createYearSubfoldersOnly: false,
           ignoreZeroCoordinates: false,
           matchVariantSidecars: true,
         },
@@ -645,15 +599,33 @@ describe("processTakeoutFolder", () => {
 describe("finalizeTempOrganise", () => {
   it("applies reviewed temp-folder contents into the selected target folder", async () => {
     const targetPath = await createTempDir("takeout-finalize-target");
-    const originalFilePath = path.join(targetPath, "original.txt");
-    const tempFolderPath = path.join(targetPath, "-temp-review");
-    const reviewedFilePath = path.join(tempFolderPath, "reviewed.txt");
+    await fs.writeFile(path.join(targetPath, "original.txt"), "before", "utf8");
 
-    await fs.writeFile(originalFilePath, "before", "utf8");
-    await fs.mkdir(tempFolderPath, { recursive: true });
-    await fs.writeFile(reviewedFilePath, "after", "utf8");
+    const { report } = await postProcessFolder(
+      {
+        targetPath,
+        recipe: {
+          dates: "keep",
+          arrange: "keep",
+          split: { kind: "none" },
+          removeEmptyFolders: false,
+          reviewCopy: true,
+        },
+      },
+      () => {
+        return;
+      },
+    );
+    const tempFolderPath = report.tempFolderPath ?? "";
+    await fs.writeFile(path.join(tempFolderPath, "reviewed.txt"), "after", "utf8");
+    await fs.rm(path.join(tempFolderPath, "original.txt"));
 
-    const result = await finalizeTempOrganise(targetPath, tempFolderPath);
+    const result = await finalizeTempOrganise({
+      targetPath,
+      tempFolderPath,
+      trashItem: (folderPath) =>
+        fs.rm(folderPath, { recursive: true, force: true }),
+    });
 
     expect(result.applied).toBe(true);
     await expect(
@@ -673,7 +645,7 @@ describe("timestamp preservation during organisation moves", () => {
 
   const originalDate = new Date("2022-01-15T07:50:00.000Z");
 
-  it("preserves mtime after flattenMonthsToYears", async () => {
+  it("preserves mtime after mergeMonths", async () => {
     const targetPath = await createTempDir("takeout-ts-months");
     const monthPath = path.join(targetPath, "2022", "01");
     await fs.mkdir(monthPath, { recursive: true });
@@ -684,10 +656,12 @@ describe("timestamp preservation during organisation moves", () => {
     await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: true,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "mergeMonths",
+          split: { kind: "none" },
           removeEmptyFolders: false,
+          reviewCopy: false,
         },
       },
       noop,
@@ -698,7 +672,7 @@ describe("timestamp preservation during organisation moves", () => {
     expect(mtime.getTime()).toBe(originalDate.getTime());
   });
 
-  it("preserves mtime after flattenAllToRoot", async () => {
+  it("preserves mtime after flattenAll", async () => {
     const targetPath = await createTempDir("takeout-ts-all-root");
     const subDir = path.join(targetPath, "misc");
     await fs.mkdir(subDir, { recursive: true });
@@ -709,10 +683,12 @@ describe("timestamp preservation during organisation moves", () => {
     await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: true,
+        recipe: {
+          dates: "keep",
+          arrange: "flattenAll",
+          split: { kind: "none" },
           removeEmptyFolders: false,
+          reviewCopy: false,
         },
       },
       noop,
@@ -723,26 +699,28 @@ describe("timestamp preservation during organisation moves", () => {
     expect(mtime.getTime()).toBe(originalDate.getTime());
   });
 
-  it("preserves mtime after flattenIntoHalves", async () => {
-    const targetPath = await createTempDir("takeout-ts-halves");
+  it("preserves mtime after a split", async () => {
+    const targetPath = await createTempDir("takeout-ts-split");
     const filePath = path.join(targetPath, "photo.jpg");
     await fs.writeFile(filePath, "data", "utf8");
     await fs.utimes(filePath, originalDate, originalDate);
+    await fs.writeFile(path.join(targetPath, "second.jpg"), "d", "utf8");
 
     await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "keep",
+          split: { kind: "bySize", folders: 2, scope: "together" },
           removeEmptyFolders: false,
-          flattenIntoHalves: true,
+          reviewCopy: false,
         },
       },
       noop,
     );
 
-    const moved = path.join(targetPath, "H1", "photo.jpg");
+    const moved = path.join(targetPath, "Part 1", "photo.jpg");
     const { mtime } = await fs.stat(moved);
     expect(mtime.getTime()).toBe(originalDate.getTime());
   });
@@ -766,11 +744,12 @@ describe("timestamp preservation through temp-folder round trip", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: true,
+        recipe: {
+          dates: "keep",
+          arrange: "flattenAll",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          createTempFolderForReview: true,
+          reviewCopy: true,
         },
       },
       noop,
@@ -787,7 +766,12 @@ describe("timestamp preservation through temp-folder round trip", () => {
     expect(mtimeInTemp.getTime()).toBe(originalDate.getTime());
 
     // Apply the reviewed result.
-    await finalizeTempOrganise(targetPath, tempFolderPath);
+    await finalizeTempOrganise({
+      targetPath,
+      tempFolderPath,
+      trashItem: (folderPath) =>
+        fs.rm(folderPath, { recursive: true, force: true }),
+    });
 
     // Verify mtime is still preserved after apply.
     const finalFile = path.join(targetPath, "photo.jpg");
@@ -809,11 +793,12 @@ describe("postProcessFolder", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: true,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "mergeMonths",
+          split: { kind: "none" },
           removeEmptyFolders: true,
-          createTempFolderForReview: true,
+          reviewCopy: true,
         },
       },
       () => {
@@ -826,13 +811,13 @@ describe("postProcessFolder", () => {
   });
 });
 
-describe("flattenIntoHalves", () => {
+describe("split into two folders", () => {
   const noop = (): void => {
     return;
   };
 
-  it("places every file into H1 or H2 — no files are lost", async () => {
-    const targetPath = await createTempDir("takeout-halves-all-included");
+  it("places every file into Part 1 or Part 2 — no files are lost", async () => {
+    const targetPath = await createTempDir("takeout-split-all-included");
 
     await fs.writeFile(path.join(targetPath, "a.jpg"), "x".repeat(100), "utf8");
     await fs.writeFile(path.join(targetPath, "b.jpg"), "x".repeat(200), "utf8");
@@ -841,31 +826,32 @@ describe("flattenIntoHalves", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "keep",
+          split: { kind: "bySize", folders: 2, scope: "together" },
           removeEmptyFolders: false,
-          flattenIntoHalves: true,
+          reviewCopy: false,
         },
       },
       noop,
     );
 
-    const h1Files = await fs.readdir(path.join(targetPath, "H1"));
-    const h2Files = await fs.readdir(path.join(targetPath, "H2"));
-    const totalMoved = h1Files.length + h2Files.length;
+    const firstFiles = await fs.readdir(path.join(targetPath, "Part 1"));
+    const secondFiles = await fs.readdir(path.join(targetPath, "Part 2"));
+    const totalMoved = firstFiles.length + secondFiles.length;
 
     expect(totalMoved).toBe(3);
-    expect(summary.report.halvesReport?.h1FileCount).toBeGreaterThan(0);
-    expect(summary.report.halvesReport?.h2FileCount).toBeGreaterThan(0);
+    expect(summary.report.resultFolders?.[0]?.fileCount).toBeGreaterThan(0);
+    expect(summary.report.resultFolders?.[1]?.fileCount).toBeGreaterThan(0);
     expect(
-      (summary.report.halvesReport?.h1FileCount ?? 0) +
-        (summary.report.halvesReport?.h2FileCount ?? 0),
+      (summary.report.resultFolders?.[0]?.fileCount ?? 0) +
+        (summary.report.resultFolders?.[1]?.fileCount ?? 0),
     ).toBe(3);
   });
 
-  it("puts a single file into H1 only and never creates H2", async () => {
-    const targetPath = await createTempDir("takeout-halves-single-file");
+  it("leaves a single file where it is", async () => {
+    const targetPath = await createTempDir("takeout-split-single-file");
 
     await fs.writeFile(
       path.join(targetPath, "only.jpg"),
@@ -876,33 +862,26 @@ describe("flattenIntoHalves", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "keep",
+          split: { kind: "bySize", folders: 2, scope: "together" },
           removeEmptyFolders: false,
-          flattenIntoHalves: true,
+          reviewCopy: false,
         },
       },
       noop,
     );
 
-    const h1Files = await fs.readdir(path.join(targetPath, "H1"));
-    const h2Exists = await fs
-      .access(path.join(targetPath, "H2"))
-      .then(() => true)
-      .catch(() => false);
-
-    expect(h1Files).toHaveLength(1);
-    expect(h2Exists).toBe(false);
-    expect(summary.report.halvesReport?.h1FileCount).toBe(1);
-    expect(summary.report.halvesReport?.h2FileCount).toBe(0);
+    await expect(fs.readdir(targetPath)).resolves.toEqual(["only.jpg"]);
+    expect(summary.report.movedFilesCount).toBe(0);
   });
 
   it("balances a large file against many small files correctly", async () => {
-    const targetPath = await createTempDir("takeout-halves-large-vs-small");
+    const targetPath = await createTempDir("takeout-split-large-vs-small");
 
     // One 600-byte file and ten 30-byte files (300 bytes total).
-    // Greedy largest-first: big file → H1 (600), then all small → H2 (300).
+    // Greedy largest-first: big file → Part 1 (600), then all small → Part 2 (300).
     await fs.writeFile(
       path.join(targetPath, "big.jpg"),
       "x".repeat(600),
@@ -919,31 +898,32 @@ describe("flattenIntoHalves", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "keep",
+          split: { kind: "bySize", folders: 2, scope: "together" },
           removeEmptyFolders: false,
-          flattenIntoHalves: true,
+          reviewCopy: false,
         },
       },
       noop,
     );
 
-    const h1Files = await fs.readdir(path.join(targetPath, "H1"));
-    const h2Files = await fs.readdir(path.join(targetPath, "H2"));
+    const firstFiles = await fs.readdir(path.join(targetPath, "Part 1"));
+    const secondFiles = await fs.readdir(path.join(targetPath, "Part 2"));
 
-    // All 11 files must be present across both halves.
-    expect(h1Files.length + h2Files.length).toBe(11);
-    // The big file alone goes to H1; the ten small files go to H2.
-    expect(h1Files).toHaveLength(1);
-    expect(h2Files).toHaveLength(10);
-    expect(summary.report.halvesReport?.h1SizeBytes).toBeGreaterThan(
-      summary.report.halvesReport?.h2SizeBytes ?? 0,
+    // All 11 files must be present across both folders.
+    expect(firstFiles.length + secondFiles.length).toBe(11);
+    // The big file alone goes to Part 1; the ten small files go to Part 2.
+    expect(firstFiles).toHaveLength(1);
+    expect(secondFiles).toHaveLength(10);
+    expect(summary.report.resultFolders?.[0]?.sizeBytes).toBeGreaterThan(
+      summary.report.resultFolders?.[1]?.sizeBytes ?? 0,
     );
   });
 
   it("scans files recursively from sub-folders", async () => {
-    const targetPath = await createTempDir("takeout-halves-recursive");
+    const targetPath = await createTempDir("takeout-split-recursive");
     const subDir = path.join(targetPath, "nested");
     await fs.mkdir(subDir, { recursive: true });
 
@@ -953,28 +933,29 @@ describe("flattenIntoHalves", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "keep",
+          split: { kind: "bySize", folders: 2, scope: "together" },
           removeEmptyFolders: false,
-          flattenIntoHalves: true,
+          reviewCopy: false,
         },
       },
       noop,
     );
 
-    const h1Files = await fs.readdir(path.join(targetPath, "H1"));
-    const h2Files = await fs.readdir(path.join(targetPath, "H2"));
+    const firstFiles = await fs.readdir(path.join(targetPath, "Part 1"));
+    const secondFiles = await fs.readdir(path.join(targetPath, "Part 2"));
 
-    expect(h1Files.length + h2Files.length).toBe(2);
+    expect(firstFiles.length + secondFiles.length).toBe(2);
     expect(
-      (summary.report.halvesReport?.h1FileCount ?? 0) +
-        (summary.report.halvesReport?.h2FileCount ?? 0),
+      (summary.report.resultFolders?.[0]?.fileCount ?? 0) +
+        (summary.report.resultFolders?.[1]?.fileCount ?? 0),
     ).toBe(2);
   });
 
   it("reports zero problem files when all moves succeed", async () => {
-    const targetPath = await createTempDir("takeout-halves-no-problems");
+    const targetPath = await createTempDir("takeout-split-no-problems");
 
     await fs.writeFile(path.join(targetPath, "x.jpg"), "data", "utf8");
     await fs.writeFile(path.join(targetPath, "y.jpg"), "data", "utf8");
@@ -982,11 +963,12 @@ describe("flattenIntoHalves", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "keep",
+          arrange: "keep",
+          split: { kind: "bySize", folders: 2, scope: "together" },
           removeEmptyFolders: false,
-          flattenIntoHalves: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -997,7 +979,7 @@ describe("flattenIntoHalves", () => {
   });
 });
 
-describe("flattenAllToRoot", () => {
+describe("flattenAll", () => {
   const noop = (): void => {
     return;
   };
@@ -1012,10 +994,12 @@ describe("flattenAllToRoot", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: true,
+        recipe: {
+          dates: "keep",
+          arrange: "flattenAll",
+          split: { kind: "none" },
           removeEmptyFolders: false,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1036,10 +1020,12 @@ describe("flattenAllToRoot", () => {
     await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: true,
-          removeEmptyFolders: false,
+        recipe: {
+          dates: "keep",
+          arrange: "flattenAll",
+          split: { kind: "none" },
+          removeEmptyFolders: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1063,10 +1049,12 @@ describe("flattenAllToRoot", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: true,
+        recipe: {
+          dates: "keep",
+          arrange: "flattenAll",
+          split: { kind: "none" },
           removeEmptyFolders: false,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1076,7 +1064,7 @@ describe("flattenAllToRoot", () => {
     expect(summary.report.problemFiles).toHaveLength(0);
   });
 
-  it("flattens non-year-named sub-folders that flattenMonthsToYears would ignore", async () => {
+  it("flattens non-year-named sub-folders that mergeMonths would ignore", async () => {
     const targetPath = await createTempDir("takeout-flatten-all-arbitrary");
     const arbitrary = path.join(targetPath, "misc", "stuff");
     await fs.mkdir(arbitrary, { recursive: true });
@@ -1085,10 +1073,12 @@ describe("flattenAllToRoot", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: true,
+        recipe: {
+          dates: "keep",
+          arrange: "flattenAll",
+          split: { kind: "none" },
           removeEmptyFolders: false,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1100,7 +1090,7 @@ describe("flattenAllToRoot", () => {
   });
 });
 
-describe("syncTimestampsInFolder via postProcessFolder", () => {
+describe("date step via postProcessFolder", () => {
   const noop = (): void => { return; };
 
   afterEach(() => {
@@ -1120,11 +1110,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "modifiedToCreated",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          writeModifiedToCreated: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1165,11 +1156,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "createdToModified",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          writeCreatedToModified: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1198,11 +1190,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "earliest",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          coerceBothToLowest: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1227,11 +1220,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "modifiedToCreated",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          writeModifiedToCreated: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1251,11 +1245,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "modifiedToCreated",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          writeModifiedToCreated: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1282,11 +1277,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "modifiedToCreated",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          writeModifiedToCreated: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1320,11 +1316,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "modifiedToCreated",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          writeModifiedToCreated: true,
+          reviewCopy: false,
         },
       },
       noop,
@@ -1366,12 +1363,12 @@ describe("syncTimestampsInFolder via postProcessFolder", () => {
     const summary = await postProcessFolder(
       {
         targetPath,
-        options: {
-          flattenMonthsToYears: false,
-          flattenAllToRoot: false,
+        recipe: {
+          dates: "createdToModified",
+          arrange: "keep",
+          split: { kind: "none" },
           removeEmptyFolders: false,
-          writeCreatedToModified: true,
-          createTempFolderForReview: true,
+          reviewCopy: true,
         },
       },
       noop,
