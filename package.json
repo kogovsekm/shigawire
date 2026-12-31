@@ -109,7 +109,8 @@
       "target": [
         "dmg"
       ],
-      "category": "public.app-category.photography"
+      "category": "public.app-category.photography",
+      "identity": "-"
     },
     "win": {
       "icon": "build/icons/icon.ico",
