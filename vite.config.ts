@@ -10,6 +10,10 @@ const { version } = JSON.parse(
 // https://vite.dev/config/
 export default defineConfig({
   base: "./",
+  // Inlined data: URIs are blocked by the packaged app's CSP (font-src 'self').
+  build: {
+    assetsInlineLimit: 0,
+  },
   define: {
     __APP_VERSION__: JSON.stringify(version),
   },

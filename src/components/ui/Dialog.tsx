@@ -47,7 +47,7 @@ export const DialogContent = ({
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay
-        className={`fixed inset-0 z-40 backdrop-blur-sm ${isLightTheme ? "bg-[#d6e1f2]/55" : "bg-slate-950/75"}`}
+        className={`fixed inset-0 z-40 backdrop-blur-xs ${isLightTheme ? "bg-[#d6e1f2]/55" : "bg-slate-950/75"}`}
       />
       <DialogPrimitive.Content
         className={`fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(960px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl border shadow-[0_24px_100px_-24px_rgba(14,165,233,0.45)] ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#f8fbff]" : "border-cyan-300/20 bg-slate-950"}`}

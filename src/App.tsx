@@ -87,7 +87,7 @@ const CheckboxRow = ({
       disabled={disabled}
     />
     <span
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-gradient-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${
+      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${
         isLightTheme
           ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45"
           : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"
@@ -1327,7 +1327,7 @@ const App = () => {
   };
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden overflow-y-auto bg-[var(--app-bg)] text-[var(--app-text)]">
+    <main className="relative min-h-screen overflow-x-hidden overflow-y-auto bg-(--app-bg) text-(--app-text)">
       <div className="app-backdrop pointer-events-none absolute inset-0" />
       <div className="space-aurora pointer-events-none absolute inset-0" />
       <div className="space-aurora-secondary pointer-events-none absolute inset-0" />
@@ -1360,7 +1360,7 @@ const App = () => {
                     onClick={() => {
                       setIsInfoOpen((v) => !v);
                     }}
-                    className={`mt-1 rounded-full p-1 transition focus:outline-none focus-visible:ring-2 ${isLightTheme ? "text-[#916f2b]/80 hover:bg-[#8b6a2b]/14 hover:text-[#7a5a1d] focus-visible:ring-[#a77f2e]/40" : "text-[#e5c07b]/70 hover:bg-[#e5c07b]/10 hover:text-[#e5c07b] focus-visible:ring-[#e5c07b]/50"}`}
+                    className={`mt-1 rounded-full p-1 transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "text-[#916f2b]/80 hover:bg-[#8b6a2b]/14 hover:text-[#7a5a1d] focus-visible:ring-[#a77f2e]/40" : "text-[#e5c07b]/70 hover:bg-[#e5c07b]/10 hover:text-[#e5c07b] focus-visible:ring-[#e5c07b]/50"}`}
                   >
                     <Info size={18} strokeWidth={2} />
                   </button>
@@ -1514,7 +1514,7 @@ const App = () => {
                     ? "Switch to light theme"
                     : "Switch to dark theme"
                 }
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-none focus-visible:ring-2 ${isLightTheme ? "border-[#5682b3]/35 bg-[#f4f8ff]/90 text-[#496f99] hover:border-[#3f6894] hover:bg-[#edf4ff] focus-visible:ring-[#4d77a5]/45" : "border-[#61afef]/35 bg-[#232a38]/88 text-[#cdd8e8] hover:border-[#56b6c2]/70 hover:bg-[#2b3446] focus-visible:ring-[#56b6c2]/45"}`}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "border-[#5682b3]/35 bg-[#f4f8ff]/90 text-[#496f99] hover:border-[#3f6894] hover:bg-[#edf4ff] focus-visible:ring-[#4d77a5]/45" : "border-[#61afef]/35 bg-[#232a38]/88 text-[#cdd8e8] hover:border-[#56b6c2]/70 hover:bg-[#2b3446] focus-visible:ring-[#56b6c2]/45"}`}
               >
                 {theme === "dark" ? (
                   <Sun className="h-5 w-5" aria-hidden="true" />
@@ -1534,11 +1534,11 @@ const App = () => {
               onClick={() => {
                 handleTabClick("repair");
               }}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-none focus-visible:ring-2 ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-hidden focus-visible:ring-2 ${
                 activeTab === "repair"
                   ? isLightTheme
-                    ? "border border-[#5f8dbf]/25 bg-white text-[#2f3f56] shadow-sm"
-                    : "border border-[#61afef]/25 bg-[#2a3140] text-white shadow-sm"
+                    ? "border border-[#5f8dbf]/25 bg-white text-[#2f3f56] shadow-xs"
+                    : "border border-[#61afef]/25 bg-[#2a3140] text-white shadow-xs"
                   : isLightTheme
                     ? "text-[#4a607c] hover:text-[#2f3f56]"
                     : "text-[#abb2bf]/75 hover:text-[#d7deea]"
@@ -1552,11 +1552,11 @@ const App = () => {
               onClick={() => {
                 handleTabClick("organise");
               }}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-none focus-visible:ring-2 ${
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-hidden focus-visible:ring-2 ${
                 activeTab === "organise"
                   ? isLightTheme
-                    ? "border border-[#5f8dbf]/25 bg-white text-[#2f3f56] shadow-sm"
-                    : "border border-[#61afef]/25 bg-[#2a3140] text-white shadow-sm"
+                    ? "border border-[#5f8dbf]/25 bg-white text-[#2f3f56] shadow-xs"
+                    : "border border-[#61afef]/25 bg-[#2a3140] text-white shadow-xs"
                   : isLightTheme
                     ? "text-[#4a607c] hover:text-[#2f3f56]"
                     : "text-[#abb2bf]/75 hover:text-[#d7deea]"
@@ -1647,7 +1647,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-gradient-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1723,7 +1723,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-gradient-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1776,7 +1776,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-gradient-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1836,7 +1836,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-gradient-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1875,7 +1875,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-gradient-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(86,182,194,0.22)] transition peer-checked:border-[#56b6c2]/90 peer-checked:bg-linear-to-br peer-checked:from-[#56b6c2] peer-checked:via-[#61afef] peer-checked:to-[#c678dd] peer-checked:text-[#1b1f2a] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#5a87b9]/45 bg-[#f3f8ff] peer-focus-visible:ring-[#7084dd]/45" : "border-[#61afef]/45 bg-[#1f2430]/85 peer-focus-visible:ring-[#c678dd]/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1938,7 +1938,7 @@ const App = () => {
                       !selectedInputFolder ||
                       !selectedOutputFolder
                     }
-                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-3 font-display text-xl font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0] disabled:cursor-not-allowed disabled:text-[#8f97a6] ${isLightTheme ? "disabled:from-[#c6cdd8] disabled:via-[#c6cdd8] disabled:to-[#c6cdd8]" : "disabled:from-[#5a6271] disabled:via-[#5a6271] disabled:to-[#5a6271] disabled:text-[#c5ccd9]"} ${isReadyToStartStatus && !isProcessing ? "ready-start-glow" : ""}`}
+                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-3 font-display text-xl font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0] disabled:cursor-not-allowed disabled:text-[#8f97a6] ${isLightTheme ? "disabled:from-[#c6cdd8] disabled:via-[#c6cdd8] disabled:to-[#c6cdd8]" : "disabled:from-[#5a6271] disabled:via-[#5a6271] disabled:to-[#5a6271] disabled:text-[#c5ccd9]"} ${isReadyToStartStatus && !isProcessing ? "ready-start-glow" : ""}`}
                   >
                     {isProcessing ? (
                       <LoaderCircle
@@ -2017,9 +2017,9 @@ const App = () => {
                 <div
                   className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(97,175,239,0.14)] ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#edf3ff]" : "border-[#61afef]/35 bg-[#252b38]/95"}`}
                 >
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#ffffff]/5 to-transparent" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-[#ffffff]/5 to-transparent" />
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] shadow-[0_0_16px_rgba(97,175,239,0.42)] transition-all duration-500 ease-out"
+                    className="h-full rounded-full bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] shadow-[0_0_16px_rgba(97,175,239,0.42)] transition-all duration-500 ease-out"
                     style={{ width: `${percent}%` }}
                   />
                 </div>
@@ -2087,7 +2087,7 @@ const App = () => {
                               {visuals.label}
                             </span>
                             <p
-                              className={`${visuals.textClassName} mt-1 break-words`}
+                              className={`${visuals.textClassName} mt-1 wrap-break-word`}
                             >
                               {message}
                             </p>
@@ -2391,7 +2391,7 @@ const App = () => {
                       !orgSelectedFolder ||
                       !hasFolderActionSelected
                     }
-                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-3 font-display text-xl font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0] disabled:cursor-not-allowed disabled:text-[#8f97a6] ${isLightTheme ? "disabled:from-[#c6cdd8] disabled:via-[#c6cdd8] disabled:to-[#c6cdd8]" : "disabled:from-[#5a6271] disabled:via-[#5a6271] disabled:to-[#5a6271] disabled:text-[#c5ccd9]"}`}
+                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-3 font-display text-xl font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0] disabled:cursor-not-allowed disabled:text-[#8f97a6] ${isLightTheme ? "disabled:from-[#c6cdd8] disabled:via-[#c6cdd8] disabled:to-[#c6cdd8]" : "disabled:from-[#5a6271] disabled:via-[#5a6271] disabled:to-[#5a6271] disabled:text-[#c5ccd9]"}`}
                   >
                     {isOrgProcessing ? (
                       <LoaderCircle
@@ -2448,9 +2448,9 @@ const App = () => {
                   <div
                     className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(97,175,239,0.14)] ${isLightTheme ? "border-[#5f8dbf]/35 bg-[#edf3ff]" : "border-[#61afef]/35 bg-[#252b38]/95"}`}
                   >
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-[#ffffff]/5 to-transparent" />
+                    <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-[#ffffff]/5 to-transparent" />
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] shadow-[0_0_16px_rgba(97,175,239,0.42)] transition-all duration-500 ease-out"
+                      className="h-full rounded-full bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] shadow-[0_0_16px_rgba(97,175,239,0.42)] transition-all duration-500 ease-out"
                       style={{ width: `${orgPercent}%` }}
                     />
                   </div>
@@ -2518,7 +2518,7 @@ const App = () => {
                                 {visuals.label}
                               </span>
                               <p
-                                className={`${visuals.textClassName} mt-1 break-words`}
+                                className={`${visuals.textClassName} mt-1 wrap-break-word`}
                               >
                                 {message}
                               </p>
@@ -2576,7 +2576,7 @@ const App = () => {
         >
           <DialogPrimitive.Portal>
             <DialogPrimitive.Overlay
-              className={`fixed inset-0 z-[60] backdrop-blur-sm ${isLightTheme ? "bg-[#d6e1f2]/55" : "bg-slate-950/75"}`}
+              className={`fixed inset-0 z-60 backdrop-blur-xs ${isLightTheme ? "bg-[#d6e1f2]/55" : "bg-slate-950/75"}`}
             />
             <DialogPrimitive.Content
               onEscapeKeyDown={(event) => {
@@ -2588,7 +2588,7 @@ const App = () => {
               onInteractOutside={(event) => {
                 event.preventDefault();
               }}
-              className={`fixed left-1/2 top-1/2 z-[70] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border shadow-[0_24px_100px_-24px_rgba(14,165,233,0.45)] ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#f8fbff]" : "border-cyan-300/20 bg-slate-950"}`}
+              className={`fixed left-1/2 top-1/2 z-70 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border shadow-[0_24px_100px_-24px_rgba(14,165,233,0.45)] ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#f8fbff]" : "border-cyan-300/20 bg-slate-950"}`}
             >
               <div
                 className={`border-b px-6 py-5 ${isLightTheme ? "border-[#5f8dbf]/20" : "border-cyan-100/10"}`}
@@ -2619,7 +2619,7 @@ const App = () => {
                   onClick={() => {
                     resolveConfirmation(true);
                   }}
-                  className="rounded-2xl bg-gradient-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-2 font-display text-base font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0]"
+                  className="rounded-2xl bg-linear-to-r from-[#56b6c2] via-[#61afef] to-[#c678dd] px-4 py-2 font-display text-base font-semibold text-[#1b1f2a] transition hover:from-[#7ad0da] hover:via-[#83c3ff] hover:to-[#d99bf0]"
                 >
                   {confirmationDialog.confirmLabel}
                 </button>
