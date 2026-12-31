@@ -1345,7 +1345,7 @@ const App = () => {
   };
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden overflow-y-auto bg-(--app-bg) text-(--app-text)">
+    <main className="relative min-h-screen overflow-clip bg-(--app-bg) text-(--app-text)">
       <div className="app-backdrop pointer-events-none absolute inset-0" />
       <div className="space-aurora pointer-events-none absolute inset-0" />
       <div className="space-aurora-secondary pointer-events-none absolute inset-0" />
