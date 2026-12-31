@@ -110,6 +110,21 @@ const assertUpdateMetadata = async () => {
   }
 };
 
+/**
+ * macOS reports a downloaded app with a broken or partial signature as
+ * "damaged" and refuses to open it, which a locally built copy never shows.
+ */
+const assertMacSignatures = async () => {
+  for (const directory of ["mac", "mac-arm64"]) {
+    await runCommand("codesign", [
+      "--verify",
+      "--deep",
+      "--strict",
+      path.join(releaseDir, directory, "Shigawire.app"),
+    ]);
+  }
+};
+
 const writeChecksums = async () => {
   const artifacts = await collectReleaseArtifacts();
   if (artifacts.length === 0) {
@@ -159,6 +174,7 @@ const main = async () => {
   ]);
 
   await assertUpdateMetadata();
+  await assertMacSignatures();
 
   console.log("Generating SHA256SUMS.txt");
   await writeChecksums();
