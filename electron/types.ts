@@ -157,3 +157,8 @@ export type PathValidationResult = {
   valid: boolean;
   errors: Array<PathValidationError>;
 };
+
+export type AvailableUpdate = {
+  version: string;
+  action: "install" | "download";
+};

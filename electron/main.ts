@@ -9,6 +9,7 @@ import {
   postProcessFolder,
   validateProcessPaths,
 } from "./processor.js";
+import { checkForUpdate, installUpdate } from "./updater.js";
 import type {
   FinalizeTempOrganiseRequest,
   PostProcessRequest,
@@ -23,6 +24,7 @@ const __dirname = path.dirname(__filename);
 let mainWindow: BrowserWindow | null = null;
 let activeRepairAbortController: AbortController | null = null;
 const trustedPaths = new Set<string>();
+let activeOrganiseCount = 0;
 
 /**
  * @description Validates that a value is a string with reasonable length.
@@ -136,6 +138,20 @@ const isValidFinalizeTempOrganiseRequest = (
 
   const obj = request as Record<string, unknown>;
   return isValidPath(obj.targetPath) && isValidPath(obj.tempFolderPath);
+};
+
+/**
+ * @description Runs a folder-changing organise task while marking the app as busy.
+ * @param task Work that moves or rewrites files.
+ * @returns The task result.
+ */
+const trackOrganiseTask = async <T>(task: () => Promise<T>): Promise<T> => {
+  activeOrganiseCount += 1;
+  try {
+    return await task();
+  } finally {
+    activeOrganiseCount -= 1;
+  }
 };
 
 /**
@@ -318,8 +334,9 @@ app.whenReady().then(() => {
       throw new Error("Invalid post-process request payload structure.");
     }
 
-    const summary = await postProcessFolder(request, sendOrganiseProgress);
-    return summary;
+    return trackOrganiseTask(() =>
+      postProcessFolder(request, sendOrganiseProgress),
+    );
   });
 
   ipcMain.handle(
@@ -331,11 +348,9 @@ app.whenReady().then(() => {
         );
       }
 
-      const result = await finalizeTempOrganise(
-        request.targetPath,
-        request.tempFolderPath,
+      return trackOrganiseTask(() =>
+        finalizeTempOrganise(request.targetPath, request.tempFolderPath),
       );
-      return result;
     },
   );
 
@@ -376,6 +391,22 @@ app.whenReady().then(() => {
       return true;
     },
   );
+
+  ipcMain.handle("update:check", () => checkForUpdate());
+
+  ipcMain.handle("update:install", async () => {
+    if (activeRepairAbortController || activeOrganiseCount > 0) {
+      throw new Error("Cannot update while files are being processed.");
+    }
+
+    await installUpdate({
+      onProgress: (percent) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send("update:progress", percent);
+        }
+      },
+    });
+  });
 
   app.on("activate", () => {
     const noWindows = BrowserWindow.getAllWindows().length === 0;
