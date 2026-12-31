@@ -5,13 +5,13 @@
   "description": "Desktop photo manager that repairs and organises your library, including Google Takeout exports, entirely on your computer.",
   "author": "Matija Kogovsek",
   "license": "MIT",
-  "homepage": "https://github.com/kogovsekm/google-takeout-repair-tool",
+  "homepage": "https://github.com/kogovsekm/shigawire",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kogovsekm/google-takeout-repair-tool.git"
+    "url": "https://github.com/kogovsekm/shigawire.git"
   },
   "bugs": {
-    "url": "https://github.com/kogovsekm/google-takeout-repair-tool/issues"
+    "url": "https://github.com/kogovsekm/shigawire/issues"
   },
   "keywords": [
     "shigawire",

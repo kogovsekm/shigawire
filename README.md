@@ -2,8 +2,8 @@
 
 # Shigawire
 
-[![GitHub release](https://img.shields.io/github/v/release/kogovsekm/google-takeout-repair-tool)](https://github.com/kogovsekm/google-takeout-repair-tool/releases)
-[![GitHub downloads](https://img.shields.io/github/downloads/kogovsekm/google-takeout-repair-tool/total.svg?label=downloads)](https://github.com/kogovsekm/google-takeout-repair-tool/releases)
+[![GitHub release](https://img.shields.io/github/v/release/kogovsekm/shigawire)](https://github.com/kogovsekm/shigawire/releases)
+[![GitHub downloads](https://img.shields.io/github/downloads/kogovsekm/shigawire/total.svg?label=downloads)](https://github.com/kogovsekm/shigawire/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A desktop photo manager that repairs and organizes your library, built first for Google Takeout photo and video exports.
