@@ -4,7 +4,8 @@ import type {
   AvailableUpdate,
   FinalizeTempOrganiseRequest,
   FinalizeTempOrganiseResult,
-  PostProcessRequest,
+  OrganisePreview,
+  OrganiseRequest,
   PostProcessSummary,
   ProcessRequest,
   ProcessSummary,
@@ -97,12 +98,26 @@ const api = {
     };
   },
   /**
+   * @description Describes what an organise recipe would do, changing nothing.
+   * @param request Folder and recipe.
+   * @returns Preview from the main process.
+   */
+  previewOrganise: async (
+    request: OrganiseRequest,
+  ): Promise<OrganisePreview> => {
+    const preview = await ipcRenderer.invoke(
+      "takeout:preview-organise",
+      request,
+    );
+    return preview as OrganisePreview;
+  },
+  /**
    * @description Starts folder reorganisation through the Electron bridge.
-   * @param request Post-process request payload.
+   * @param request Folder and recipe.
    * @returns Post-process summary from main process.
    */
   postProcessFolder: async (
-    request: PostProcessRequest,
+    request: OrganiseRequest,
   ): Promise<PostProcessSummary> => {
     const summary = await ipcRenderer.invoke("takeout:post-process", request);
     return summary as PostProcessSummary;

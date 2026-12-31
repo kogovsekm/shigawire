@@ -1,4 +1,8 @@
-import type { HalvesSplitReport, PostProcessSummary, TimestampSyncReport } from "../types/electronApi";
+import type {
+  PostProcessSummary,
+  TimestampSyncReport,
+} from "../types/electronApi";
+import { ResultFolders } from "./organise/ResultFolders";
 import { Dialog, DialogContent } from "./ui/Dialog";
 
 type OrganiseReportDialogProps = {
@@ -14,78 +18,6 @@ type StatCardProps = {
   label: string;
   value: number;
   theme: "dark" | "light";
-};
-
-/**
- * @description Formats a byte count into a human-readable string (e.g. 3.20 GB).
- * @param bytes Raw byte count.
- * @returns Formatted size string.
- */
-function formatBytes(bytes: number): string {
-  if (bytes === 0) {
-    return "0 B";
-  }
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const exponent = Math.min(
-    Math.floor(Math.log(bytes) / Math.log(1024)),
-    units.length - 1,
-  );
-  const value = bytes / Math.pow(1024, exponent);
-  return `${value.toFixed(2)} ${units[exponent]}`;
-}
-
-type HalvesCardProps = {
-  halvesReport: HalvesSplitReport;
-  theme: "dark" | "light";
-};
-
-const HalvesCard = ({ halvesReport, theme }: HalvesCardProps) => {
-  const isLightTheme = theme === "light";
-
-  const rows: Array<{ half: string; files: number; size: string }> = [
-    {
-      half: "H1",
-      files: halvesReport.h1FileCount,
-      size: formatBytes(halvesReport.h1SizeBytes),
-    },
-    ...(halvesReport.h2FileCount > 0
-      ? [
-          {
-            half: "H2",
-            files: halvesReport.h2FileCount,
-            size: formatBytes(halvesReport.h2SizeBytes),
-          },
-        ]
-      : []),
-  ];
-
-  return (
-    <div
-      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#b47a52]/25 bg-[#faf3ee]" : "border-orange-100/10 bg-stone-900/70"}`}
-    >
-      <p
-        className={`mb-3 text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#9b6641]/75" : "text-orange-200/60"}`}
-      >
-        Halves breakdown
-      </p>
-      <div className="space-y-2">
-        {rows.map(({ half, files, size }) => (
-          <div key={half} className="flex items-center justify-between gap-4">
-            <span
-              className={`font-mono text-sm font-semibold ${isLightTheme ? "text-[#4b3a2d]" : "text-white"}`}
-            >
-              {half}
-            </span>
-            <span
-              className={`text-sm ${isLightTheme ? "text-[#614a38]" : "text-orange-100/80"}`}
-            >
-              {files} {files === 1 ? "file" : "files"} &mdash; {size}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
 };
 
 type TimestampSyncCardProps = {
@@ -191,11 +123,7 @@ const OrganiseReportDialog = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         title="Organisation report"
-        description={
-          report.timestampSyncReport
-            ? "Summary of timestamp synchronisation results for the selected folder."
-            : "Summary of files moved and folders removed during the organisation run."
-        }
+        description="Summary of what this organisation run changed."
         theme={theme}
       >
         <div className="mb-5">
@@ -227,53 +155,44 @@ const OrganiseReportDialog = ({
           </div>
         </div>
 
-        {report.timestampSyncReport ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="sm:col-span-1">
-              <TimestampSyncCard
-                timestampSyncReport={report.timestampSyncReport}
-                theme={theme}
-              />
-            </div>
-            <StatCard
-              label="Warnings"
-              value={summary.warnings.length}
-              theme={theme}
-            />
-            <StatCard
-              label="Problems"
-              value={report.problemFiles.length}
-              theme={theme}
-            />
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard
-              label="Files moved"
-              value={report.movedFilesCount}
-              theme={theme}
-            />
-            <StatCard
-              label="Folders removed"
-              value={report.removedFoldersCount}
-              theme={theme}
-            />
-            <StatCard
-              label="Warnings"
-              value={summary.warnings.length}
-              theme={theme}
-            />
-            <StatCard
-              label="Problems"
-              value={report.problemFiles.length}
-              theme={theme}
-            />
-          </div>
-        )}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard
+            label="Files moved"
+            value={report.movedFilesCount}
+            theme={theme}
+          />
+          <StatCard
+            label="Folders removed"
+            value={report.removedFoldersCount}
+            theme={theme}
+          />
+          <StatCard
+            label="Warnings"
+            value={summary.warnings.length}
+            theme={theme}
+          />
+          <StatCard
+            label="Problems"
+            value={report.problemFiles.length}
+            theme={theme}
+          />
+        </div>
 
-        {report.halvesReport ? (
+        {report.timestampSyncReport ? (
           <div className="mt-3">
-            <HalvesCard halvesReport={report.halvesReport} theme={theme} />
+            <TimestampSyncCard
+              timestampSyncReport={report.timestampSyncReport}
+              theme={theme}
+            />
+          </div>
+        ) : null}
+
+        {report.resultFolders ? (
+          <div className="mt-3">
+            <ResultFolders
+              folders={report.resultFolders}
+              isLightTheme={isLightTheme}
+            />
           </div>
         ) : null}
 

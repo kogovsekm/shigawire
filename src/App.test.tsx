@@ -10,9 +10,21 @@ beforeEach(() => {
   });
 });
 
+/**
+ * @description Renders the app and switches to the Takeout tab.
+ * @returns Render result.
+ */
+const renderTakeoutTab = (): ReturnType<typeof render> => {
+  const view = render(<App />);
+  fireEvent.click(
+    view.getByRole("button", { name: "Google Takeout Manager" }),
+  );
+  return view;
+};
+
 describe("App", () => {
   it("shows desktop bridge warning when API is unavailable", () => {
-    const view = render(<App />);
+    const view = renderTakeoutTab();
 
     expect(
       view.getByText(
@@ -22,7 +34,7 @@ describe("App", () => {
   });
 
   it("renders core processing options", () => {
-    const view = render(<App />);
+    const view = renderTakeoutTab();
 
     expect(view.getByText("Repair options")).toBeInTheDocument();
     expect(
@@ -31,7 +43,7 @@ describe("App", () => {
   });
 
   it("keeps start disabled until input and output folders are selected", () => {
-    const view = render(<App />);
+    const view = renderTakeoutTab();
 
     expect(view.getByText("Select Source Folder")).toBeInTheDocument();
     expect(view.getByText("Select Output Folder")).toBeInTheDocument();
@@ -46,32 +58,15 @@ describe("App", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("disables Start Organising and shows warning when no folder action is selected", () => {
+  it("opens on Organise", () => {
     const view = render(<App />);
 
-    fireEvent.click(view.getByText("Organise"));
-
-    const startButton = view.getByRole("button", { name: "Start Organising" });
-    expect(startButton).toBeDisabled();
-    expect(
-      view.getByText("Select a folder action to enable organising."),
-    ).toBeInTheDocument();
+    expect(view.getByText("Select Folder to Organise")).toBeInTheDocument();
   });
 
-  it("hides the no-action warning once a folder option is checked", () => {
+  it("disables Next until a folder is picked", () => {
     const view = render(<App />);
 
-    fireEvent.click(view.getByText("Organise"));
-
-    expect(
-      view.getByText("Select a folder action to enable organising."),
-    ).toBeInTheDocument();
-
-    // Folder options accordion is open by default — checkboxes are immediately accessible.
-    fireEvent.click(view.getByLabelText("Flatten months into years"));
-
-    expect(
-      view.queryByText("Select a folder action to enable organising."),
-    ).not.toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 });

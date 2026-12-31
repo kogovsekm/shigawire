@@ -6,7 +6,7 @@
 [![GitHub downloads](https://img.shields.io/github/downloads/kogovsekm/shigawire/total.svg?label=downloads)](https://github.com/kogovsekm/shigawire/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A desktop photo manager that repairs and organizes your library, built first for Google Takeout photo and video exports.
+A desktop photo manager that organizes and repairs your library, built first for Google Takeout photo and video exports.
 
 The name comes from Frank Herbert's *Dune*, where shigawire is the wire that recordings are stored on. Shigawire was previously called Google Takeout Repair Tool.
 
@@ -92,20 +92,40 @@ Checksums for the release artifacts are provided in `release/SHA256SUMS.txt` and
 
 This app has two tabs:
 
-- Repair: restore metadata and copy media into a clean output structure.
-- Organise: reorganize an already exported folder in place (post-processing).
+- Organise: a step-by-step wizard that fixes dates, arranges and splits a folder. It opens first.
+- Google Takeout Manager: pairs Takeout's `.json` files with photos and videos, and writes that information into copies of them.
 
 ## Core Features
 
 - Local-first desktop app (no cloud upload).
-- Repair workflow with separate source and output folders.
-- Organise workflow for flattening folder levels.
+- Organise wizard with a preview of what will happen before any file moves.
+- Google Takeout workflow with separate source and output folders.
 - Real-time progress updates and live logs.
 - Run reports with warnings and problem files.
 - Light and dark themes.
 - Tab lock while a job is active, with warning toast when switching tabs.
 
-## Repair Tab Features
+## Organise Tab Features
+
+Five steps. Each one can be left at its default, which changes nothing.
+
+1. **Folder.** A warning appears if it holds `.json` files.
+2. **Dates:** leave as is, copy modified to created, copy created to modified, or use the earlier of the two.
+3. **Arrange:** keep folders, by year and month, by year, merge month folders into their year, or move everything into the selected folder.
+4. **Split:** into a number of folders (balanced by size or by file count), or at most a number of files per folder. It applies inside each folder, or to everything together when folders are not arranged by date. Result folders are `Part 1`, `Part 2` and so on. A number larger than the file count is reduced to fit.
+5. **Review and run:** a preview, then "Remove empty folders" and "Review a temporary copy first" (both on by default).
+
+Behaviour:
+
+- `.json` files are never counted, moved or changed. Run Google Takeout Manager on a raw export first.
+- System files such as `.DS_Store` are not counted or moved.
+- Same-named files are renamed, never overwritten.
+- Applying a reviewed copy replaces the folder's contents. The originals move to the system Trash once every reviewed file is in place, and are put back if that fails. If the Trash is unavailable, they stay in a "… originals" folder inside the selected folder.
+- Applying is refused if files were added or changed after the copy was made, or if the app was restarted since. Organise the folder again.
+- Nothing is moved into a folder that is a link (symlink), so files stay inside the folder you picked.
+- Without a temporary copy there is no undo.
+
+## Google Takeout Manager Features
 
 - Restore metadata from Google sidecar JSON files.
   - Writes date/time, title, description, and available GPS metadata.
@@ -114,37 +134,12 @@ This app has two tabs:
   - Mirrors compatible metadata to multiple tag families.
   - Syncs filesystem modified time from trusted sidecar timestamp when available.
   - Restores `.MOV` extension for QuickTime-branded files.
-- Create year-month subfolders (YYYY/MM).
-- Create year subfolders only (YYYY).
-- Mutual exclusivity between folder modes:
-  - Selecting year-only disables year-month.
-  - Selecting year-month disables year-only.
+- The output keeps the input's folder structure. Sort it afterwards in Organise.
 - Duplicate-safe file naming using collision resolution.
 - Inline path safety validation before each run (same folder / nested path protection).
 - Non-empty output confirmation before processing.
 - Hidden OS metadata files (for example `.DS_Store`, `Thumbs.db`) ignored for empty-folder checks.
 - Sidecar cleanup summary after processing.
-
-## Organise Tab Features
-
-Folder options (mutually exclusive — pick one per run):
-
-- Flatten months into years: moves files from YYYY/MM sub-folders up into their parent YYYY folder.
-- Flatten all data to selected folder: recursively moves every file from any sub-folder directly into the selected root folder, regardless of folder names or nesting depth.
-- Flatten data into halves: recursively scans all files and distributes them across two sub-folders (H1 and H2) balanced by total size using a greedy largest-first algorithm. Every file is always included.
-
-Supporting options (compatible with any folder option):
-
-- Remove empty folders: sweeps and removes any empty directories left after the chosen folder operation.
-- Create temporary folder for review: runs the operation inside a temporary sub-folder first so you can inspect the result before applying it. Includes an explicit apply step with rollback on failure.
-
-Additional behaviours:
-
-- No folder option is pre-selected; Start Organising is disabled and a warning is shown until one is chosen.
-- Mutual exclusivity is enforced in the UI — selecting one folder option automatically deselects the others.
-- All options are locked during an active run.
-- In-place moves with collision-safe destination names.
-- Separate progress channel and dedicated organise report dialog showing moved file counts, removed folder counts, and (for halves runs) the H1/H2 file count and size breakdown.
 
 ## Updates
 
@@ -152,7 +147,7 @@ Shigawire checks GitHub for a newer release once, when it starts. If there is on
 
 - **Windows and Linux (AppImage):** the update downloads behind a blocking progress screen, installs and restarts the app.
 - **macOS:** the app is not code-signed, so the button opens the releases page and you install the new version by hand.
-- Updating is unavailable while a repair or organise run is in progress, or while a reviewed organise result is waiting to be applied.
+- Updating is unavailable while a Takeout or organise run is in progress, or while a reviewed organise result is waiting to be applied.
 
 A release is only visible to installed apps if it includes the `latest*.yml` files (and `.blockmap` files) that the build writes to `release/`.
 

@@ -16,34 +16,19 @@ import {
   TriangleAlert,
   Wrench,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 
-import OrganiseReportDialog from "./components/OrganiseReportDialog";
+import { OrganiseTab } from "./components/organise/OrganiseTab";
 import ProcessReportDialog from "./components/ProcessReportDialog";
+import { RunLog } from "./components/RunLog";
+import type { LogEntry } from "./components/RunLog";
 import { Accordion, AccordionItem } from "./components/ui/Accordion";
 import { UpdateCenter } from "./components/UpdateCenter";
 import type {
-  PostProcessOptions,
-  PostProcessSummary,
   ProcessOptions,
   ProcessSummary,
   ProgressUpdate,
 } from "./types/electronApi";
 
-type LogEntry = {
-  id: string;
-  text: string;
-  level: "info" | "warn" | "error";
-};
-
-type LogVisual = {
-  label: string;
-  Icon: LucideIcon;
-  cardClassName: string;
-  chipClassName: string;
-  iconClassName: string;
-  textClassName: string;
-};
 
 type ThemeMode = "dark" | "light";
 type TabId = "repair" | "organise";
@@ -60,118 +45,7 @@ type ConfirmationDialogState = {
 const THEME_STORAGE_KEY = "shigawire-theme";
 const PROCESS_ABORTED_MESSAGE = "Processing aborted by user.";
 
-type CheckboxRowProps = {
-  label: React.ReactNode;
-  checked: boolean;
-  onChange: () => void;
-  disabled: boolean;
-  isLightTheme: boolean;
-};
 
-const CheckboxRow = ({
-  label,
-  checked,
-  onChange,
-  disabled,
-  isLightTheme,
-}: CheckboxRowProps) => (
-  <label
-    className={`option-row ${
-      disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"
-    }`}
-  >
-    <input
-      type="checkbox"
-      className="peer sr-only"
-      checked={checked}
-      onChange={onChange}
-      disabled={disabled}
-    />
-    <span
-      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${
-        isLightTheme
-          ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45"
-          : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"
-      }`}
-    >
-      <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M5 12.5L9.5 17L19 7.5"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
-    <div
-      className={`relative ml-0.5 inline-flex items-center gap-2 font-body text-lg ${
-        isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"
-      }`}
-    >
-      {label}
-    </div>
-  </label>
-);
-
-const darkLogVisualByLevel: Record<LogEntry["level"], LogVisual> = {
-  info: {
-    label: "Information",
-    Icon: Info,
-    cardClassName: "border-[#c49f61]/30 bg-[#c49f61]/8",
-    chipClassName: "border-[#c49f61]/45 bg-[#c49f61]/20 text-[#f3d5a3]",
-    iconClassName: "text-[#c49f61]",
-    textClassName: "text-[#98c379]",
-  },
-  warn: {
-    label: "Warning",
-    Icon: TriangleAlert,
-    cardClassName: "border-[#e5c07b]/35 bg-[#e5c07b]/8",
-    chipClassName: "border-[#e5c07b]/45 bg-[#e5c07b]/18 text-[#f3d8a7]",
-    iconClassName: "text-[#e5c07b]",
-    textClassName: "text-[#f1d59c]",
-  },
-  error: {
-    label: "Problem",
-    Icon: CircleAlert,
-    cardClassName: "border-rose-300/35 bg-rose-400/8",
-    chipClassName: "border-rose-300/50 bg-rose-400/16 text-rose-100",
-    iconClassName: "text-rose-300",
-    textClassName: "text-rose-200",
-  },
-};
-
-const lightLogVisualByLevel: Record<LogEntry["level"], LogVisual> = {
-  info: {
-    label: "Information",
-    Icon: Info,
-    cardClassName: "border-[#c58e68]/35 bg-[#faf0e9]",
-    chipClassName: "border-[#c2865d]/45 bg-[#f6e6d9] text-[#83502c]",
-    iconClassName: "text-[#a36437]",
-    textClassName: "text-[#3f6f3b]",
-  },
-  warn: {
-    label: "Warning",
-    Icon: TriangleAlert,
-    cardClassName: "border-[#d3a95f]/38 bg-[#fff2dc]",
-    chipClassName: "border-[#c89c4f]/45 bg-[#ffe8bf] text-[#7f5b1f]",
-    iconClassName: "text-[#b27a2a]",
-    textClassName: "text-[#8c641f]",
-  },
-  error: {
-    label: "Problem",
-    Icon: CircleAlert,
-    cardClassName: "border-[#d98e9c]/38 bg-[#ffe7eb]",
-    chipClassName: "border-[#cd7b8b]/48 bg-[#ffd7df] text-[#7d3341]",
-    iconClassName: "text-[#b74e61]",
-    textClassName: "text-[#8c2f40]",
-  },
-};
 
 /**
  * @description Main desktop interface for selecting a Google Takeout folder, toggling processing options, and tracking progress.
@@ -218,9 +92,6 @@ const App = () => {
   });
 
   const [options, setOptions] = useState<ProcessOptions>({
-    writeMetadata: true,
-    createYearMonthSubfolders: true,
-    createYearSubfoldersOnly: false,
     ignoreZeroCoordinates: true,
     matchVariantSidecars: true,
   });
@@ -230,7 +101,7 @@ const App = () => {
   const logsContainerRef = useRef<HTMLDivElement | null>(null);
 
   // ── Tab + cross-tab locking ────────────────────────────────────────────────
-  const [activeTab, setActiveTab] = useState<TabId>("repair");
+  const [activeTab, setActiveTab] = useState<TabId>("organise");
   const [activeJob, setActiveJob] = useState<TabId | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [confirmationDialog, setConfirmationDialog] =
@@ -239,39 +110,7 @@ const App = () => {
     null,
   );
 
-  // ── Organise tab state ─────────────────────────────────────────────────────
-  const [orgSelectedFolder, setOrgSelectedFolder] = useState<string | null>(
-    null,
-  );
-  const [orgLastFolder, setOrgLastFolder] = useState<string | null>(null);
-  const [orgCompletedSummary, setOrgCompletedSummary] =
-    useState<PostProcessSummary | null>(null);
-  const [isApplyingOrgTempReview, setIsApplyingOrgTempReview] = useState(false);
-  const [orgIsReportOpen, setOrgIsReportOpen] = useState(false);
-  const [orgStatusText, setOrgStatusText] = useState(
-    "Select a folder to organise",
-  );
-  const [orgWarningText, setOrgWarningText] = useState<string | null>(null);
-  const [orgLogs, setOrgLogs] = useState<Array<LogEntry>>([]);
-  const [orgProgress, setOrgProgress] = useState<ProgressUpdate>({
-    processed: 0,
-    total: 0,
-    currentFile: null,
-    level: "info",
-    message: "",
-  });
-  const [orgOptions, setOrgOptions] = useState<PostProcessOptions>({
-    flattenMonthsToYears: false,
-    flattenAllToRoot: false,
-    removeEmptyFolders: true,
-    createTempFolderForReview: true,
-    flattenIntoHalves: false,
-    writeModifiedToCreated: false,
-    writeCreatedToModified: false,
-    coerceBothToLowest: false,
-    arrangeIntoYearMonth: false,
-  });
-  const orgLogsContainerRef = useRef<HTMLDivElement | null>(null);
+  const [hasPendingReview, setHasPendingReview] = useState(false);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const infoButtonRef = useRef<HTMLButtonElement | null>(null);
   const [isThemePinned, setIsThemePinned] = useState<boolean>(() => {
@@ -298,9 +137,6 @@ const App = () => {
   });
 
   const isLightTheme = theme === "light";
-  const logVisualByLevel = isLightTheme
-    ? lightLogVisualByLevel
-    : darkLogVisualByLevel;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -361,41 +197,6 @@ const App = () => {
     };
   }, [desktopApi, hasDesktopApi]);
 
-  // Organise progress subscription (separate IPC channel — no routing needed).
-  useEffect(() => {
-    if (!hasDesktopApi) {
-      return () => {
-        return;
-      };
-    }
-
-    const unsubscribe = desktopApi.onOrganiseProgress((update) => {
-      setOrgProgress(update);
-      setOrgLogs((current) => {
-        const next = [
-          ...current,
-          {
-            id: crypto.randomUUID(),
-            text: `[${update.level.toUpperCase()}] ${update.message}`,
-            level: update.level,
-          },
-        ];
-        return next.slice(-250);
-      });
-
-      const hasFile =
-        typeof update.currentFile === "string" && update.currentFile.length > 0;
-      const current = hasFile ? update.currentFile : "organising";
-      setOrgStatusText(
-        `Organising ${update.processed}/${update.total}: ${current}`,
-      );
-    });
-
-    return () => {
-      unsubscribe();
-    };
-  }, [desktopApi, hasDesktopApi]);
-
   useEffect(() => {
     if (isProcessing || completedSummary) {
       return;
@@ -432,29 +233,6 @@ const App = () => {
 
     logsContainerRef.current.scrollTop = logsContainerRef.current.scrollHeight;
   }, [logs]);
-
-  useEffect(() => {
-    if (!orgLogsContainerRef.current) {
-      return;
-    }
-
-    orgLogsContainerRef.current.scrollTop =
-      orgLogsContainerRef.current.scrollHeight;
-  }, [orgLogs]);
-
-  // Organise tab idle status text.
-  useEffect(() => {
-    if (activeJob === "organise" || orgCompletedSummary) {
-      return;
-    }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOrgStatusText(
-      orgSelectedFolder
-        ? "Ready to start organising"
-        : "Select a folder to organise",
-    );
-  }, [activeJob, orgCompletedSummary, orgSelectedFolder]);
 
   // Validate repair tab paths for safety warnings.
   useEffect(() => {
@@ -551,7 +329,8 @@ const App = () => {
    */
   const handleTabClick = (tab: TabId): void => {
     if (activeJob !== null && tab !== activeTab) {
-      const jobLabel = activeJob === "repair" ? "Repair" : "Organise";
+      const jobLabel =
+        activeJob === "repair" ? "Google Takeout Manager" : "Organise";
       showToast(
         `${jobLabel} is currently running. Please wait until it finishes before switching tabs.`,
       );
@@ -725,28 +504,6 @@ const App = () => {
         };
       }
 
-      if (key === "createYearSubfoldersOnly") {
-        const nextYearOnly = !current.createYearSubfoldersOnly;
-        return {
-          ...current,
-          createYearSubfoldersOnly: nextYearOnly,
-          createYearMonthSubfolders: nextYearOnly
-            ? false
-            : current.createYearMonthSubfolders,
-        };
-      }
-
-      if (key === "createYearMonthSubfolders") {
-        const nextYearMonth = !current.createYearMonthSubfolders;
-        return {
-          ...current,
-          createYearMonthSubfolders: nextYearMonth,
-          createYearSubfoldersOnly: nextYearMonth
-            ? false
-            : current.createYearSubfoldersOnly,
-        };
-      }
-
       return {
         ...current,
         [key]: !current[key],
@@ -772,15 +529,6 @@ const App = () => {
       setWarningText(
         "No destination folder selected. Please choose an output folder.",
       );
-      return;
-    }
-
-    const actionsEnabled =
-      options.writeMetadata ||
-      options.createYearMonthSubfolders ||
-      options.createYearSubfoldersOnly;
-    if (!actionsEnabled) {
-      setWarningText("At least one processing action must be enabled.");
       return;
     }
 
@@ -997,312 +745,6 @@ const App = () => {
     setLogs([]);
   };
 
-  /**
-   * @description Opens the native folder picker and stores the organise target folder path.
-   * @returns Promise that resolves after selection handling completes.
-   */
-  const handleOrgFolderSelect = async (): Promise<void> => {
-    setOrgWarningText(null);
-    if (!hasDesktopApi) {
-      setOrgWarningText("Desktop API is unavailable.");
-      return;
-    }
-
-    const picked = await desktopApi.selectFolder(
-      "Select Folder to Organise",
-      orgLastFolder ?? orgSelectedFolder ?? undefined,
-    );
-    if (picked) {
-      setOrgCompletedSummary(null);
-      setOrgIsReportOpen(false);
-      setOrgSelectedFolder(picked);
-      setOrgLastFolder(picked);
-      setOrgLogs((current) => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          text: `[INFO] Selected folder to organise: ${picked}`,
-          level: "info" as const,
-        },
-      ]);
-    }
-  };
-
-  /**
-   * @description Toggles one organise option checkbox.
-   * @param key Option key to toggle.
-   * @returns Nothing.
-   */
-  const handleOrgOptionToggle = (key: keyof PostProcessOptions): void => {
-    setOrgOptions((current) => {
-      const next = { ...current, [key]: !current[key] };
-      // All folder-action options are mutually exclusive.
-      const FOLDER_ACTION_KEYS: Array<keyof PostProcessOptions> = [
-        "flattenMonthsToYears",
-        "flattenAllToRoot",
-        "flattenIntoHalves",
-        "writeModifiedToCreated",
-        "writeCreatedToModified",
-        "coerceBothToLowest",
-        "arrangeIntoYearMonth",
-      ];
-      if (FOLDER_ACTION_KEYS.includes(key) && next[key]) {
-        for (const other of FOLDER_ACTION_KEYS) {
-          if (other !== key) {
-            next[other] = false;
-          }
-        }
-      }
-      return next;
-    });
-  };
-
-  const hasFolderActionSelected =
-    orgOptions.flattenMonthsToYears ||
-    orgOptions.flattenAllToRoot ||
-    Boolean(orgOptions.flattenIntoHalves) ||
-    Boolean(orgOptions.writeModifiedToCreated) ||
-    Boolean(orgOptions.writeCreatedToModified) ||
-    Boolean(orgOptions.coerceBothToLowest) ||
-    Boolean(orgOptions.arrangeIntoYearMonth);
-
-  /**
-   * @description Validates state and starts folder organisation through the Electron bridge.
-   * @returns Promise that resolves when the operation completes.
-   */
-  const handleOrgStart = async (): Promise<void> => {
-    setOrgWarningText(null);
-
-    if (!orgSelectedFolder) {
-      setOrgWarningText(
-        "No folder selected. Please choose a folder to organise.",
-      );
-      return;
-    }
-
-    if (!hasFolderActionSelected) {
-      setOrgWarningText("Select a folder action before starting.");
-      return;
-    }
-
-    if (!hasDesktopApi) {
-      setOrgWarningText("Desktop API is unavailable.");
-      return;
-    }
-
-    setActiveJob("organise");
-    setOrgIsReportOpen(false);
-    setOrgCompletedSummary(null);
-    setOrgStatusText("Starting organisation\u2026");
-    setOrgProgress({
-      processed: 0,
-      total: 0,
-      currentFile: null,
-      level: "info",
-      message: "",
-    });
-    setOrgLogs([
-      {
-        id: crypto.randomUUID(),
-        text: "[INFO] Organisation started",
-        level: "info",
-      },
-    ]);
-
-    try {
-      const summary = await desktopApi.postProcessFolder({
-        targetPath: orgSelectedFolder,
-        options: orgOptions,
-      });
-
-      const roundedSeconds = (summary.durationMs / 1000).toFixed(1);
-      setOrgCompletedSummary(summary);
-      setOrgIsReportOpen(true);
-
-      const tsReport = summary.report.timestampSyncReport;
-      if (tsReport) {
-        setOrgProgress({
-          processed: tsReport.successCount,
-          total: tsReport.processedCount,
-          currentFile: null,
-          level: "info",
-          message: "Timestamp sync complete",
-        });
-        setOrgStatusText(
-          `Done. Synced ${tsReport.successCount} of ${tsReport.processedCount} files in ${roundedSeconds}s.`,
-        );
-        setOrgLogs((current) => {
-          const next: Array<LogEntry> = [
-            ...current,
-            {
-              id: crypto.randomUUID(),
-              text: `[INFO] Synced timestamps for ${tsReport.successCount} of ${tsReport.processedCount} files.`,
-              level: "info",
-            },
-          ];
-          for (const warning of summary.warnings) {
-            next.push({
-              id: crypto.randomUUID(),
-              text: `[WARN] ${warning}`,
-              level: "warn",
-            });
-          }
-          return next.slice(-250);
-        });
-      } else {
-        setOrgProgress({
-          processed: summary.report.movedFilesCount,
-          total: Math.max(summary.report.movedFilesCount, 1),
-          currentFile: null,
-          level: "info",
-          message: "Organisation complete",
-        });
-        setOrgStatusText(
-          `Done. ${summary.report.movedFilesCount} files moved in ${roundedSeconds}s.`,
-        );
-        setOrgLogs((current) => {
-          const next: Array<LogEntry> = [
-            ...current,
-            {
-              id: crypto.randomUUID(),
-              text: `[INFO] Moved ${summary.report.movedFilesCount} files, removed ${summary.report.removedFoldersCount} empty folders.`,
-              level: "info",
-            },
-          ];
-          for (const warning of summary.warnings) {
-            next.push({
-              id: crypto.randomUUID(),
-              text: `[WARN] ${warning}`,
-              level: "warn",
-            });
-          }
-          return next.slice(-250);
-        });
-      }
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Unexpected organisation error";
-      setOrgWarningText(message);
-      setOrgStatusText("Organisation failed.");
-      setOrgLogs((current) => [
-        ...current,
-        {
-          id: crypto.randomUUID(),
-          text: `[ERROR] ${message}`,
-          level: "error" as const,
-        },
-      ]);
-    } finally {
-      setActiveJob(null);
-    }
-  };
-
-  const handleApplyOrgTempReview = async (): Promise<void> => {
-    if (!hasDesktopApi || !orgCompletedSummary) {
-      return;
-    }
-
-    const tempFolderPath = orgCompletedSummary.report.tempFolderPath;
-    if (!tempFolderPath) {
-      return;
-    }
-
-    const confirmed = await requestConfirmation({
-      title: "Apply Reviewed Result?",
-      message:
-        "Apply the reviewed temporary organisation result to the selected folder? This will replace the original folder contents.",
-      confirmLabel: "Apply",
-      cancelLabel: "Cancel",
-    });
-    if (!confirmed) {
-      return;
-    }
-
-    setOrgWarningText(null);
-    setIsApplyingOrgTempReview(true);
-    setActiveJob("organise");
-
-    try {
-      const result = await desktopApi.finalizeTempOrganise({
-        targetPath: orgCompletedSummary.report.targetPath,
-        tempFolderPath,
-      });
-
-      if (result.applied) {
-        setOrgCompletedSummary((current) => {
-          if (!current) {
-            return current;
-          }
-
-          const nextReport = {
-            targetPath: current.report.targetPath,
-            movedFilesCount: current.report.movedFilesCount,
-            removedFoldersCount: current.report.removedFoldersCount,
-            problemFiles: current.report.problemFiles,
-          };
-
-          return {
-            ...current,
-            report: {
-              ...nextReport,
-              targetPath: result.targetPath,
-            },
-          };
-        });
-        setOrgStatusText("Reviewed organisation result applied.");
-        setOrgLogs((current): LogEntry[] => {
-          const entry: LogEntry = {
-            id: crypto.randomUUID(),
-            text: `[INFO] Reviewed organisation result applied to ${result.targetPath}`,
-            level: "info",
-          };
-
-          return [...current, entry].slice(-250);
-        });
-      }
-    } catch (error: unknown) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to apply reviewed organisation result.";
-      setOrgWarningText(message);
-      setOrgLogs((current): LogEntry[] => {
-        const entry: LogEntry = {
-          id: crypto.randomUUID(),
-          text: `[ERROR] ${message}`,
-          level: "error",
-        };
-
-        return [...current, entry].slice(-250);
-      });
-    } finally {
-      setIsApplyingOrgTempReview(false);
-      setActiveJob(null);
-    }
-  };
-
-  /**
-   * @description Resets organise tab state so a new folder can be selected.
-   * @returns Nothing.
-   */
-  const handleOrgResetQueue = (): void => {
-    setOrgLastFolder(orgSelectedFolder);
-    setOrgSelectedFolder(null);
-    setOrgCompletedSummary(null);
-    setOrgIsReportOpen(false);
-    setOrgWarningText(null);
-    setOrgProgress({
-      processed: 0,
-      total: 0,
-      currentFile: null,
-      level: "info",
-      message: "",
-    });
-    setOrgLogs([]);
-  };
-
   const percent =
     progress.total > 0
       ? Math.round((progress.processed / progress.total) * 100)
@@ -1310,13 +752,6 @@ const App = () => {
   const isReadyToStartStatus = statusText === "Ready to start processing";
   const canStartNewQueue =
     !isProcessing && completedSummary !== null && percent >= 100;
-
-  const isOrgProcessing = activeJob === "organise";
-  const orgPercent =
-    orgProgress.total > 0
-      ? Math.round((orgProgress.processed / orgProgress.total) * 100)
-      : 0;
-  const orgCanReset = !isOrgProcessing && orgCompletedSummary !== null;
 
   /**
    * @description Explains why an update must not start yet.
@@ -1329,7 +764,7 @@ const App = () => {
     if (activeJob === "organise") {
       return "An organise run is in progress.";
     }
-    if (orgCompletedSummary?.report.tempFolderPath) {
+    if (hasPendingReview) {
       return "A reviewed organise result is waiting to be applied.";
     }
     return null;
@@ -1448,51 +883,47 @@ const App = () => {
                               <span className="text-(--help-strong) font-medium">
                                 ①
                               </span>{" "}
-                              Click{" "}
+                              {"In "}
                               <span className="text-(--help-strong)">
-                                Select Source Takeout Folder
-                              </span>{" "}
-                              and pick your extracted Takeout directory.
+                                Google Takeout Manager
+                              </span>
+                              {", pick your extracted Takeout folder as the source and a second folder as the output."}
                             </li>
                             <li>
                               <span className="text-(--help-strong) font-medium">
                                 ②
                               </span>{" "}
-                              Click{" "}
+                              {"Click "}
                               <span className="text-(--help-strong)">
-                                Select Repaired Output Folder
-                              </span>{" "}
-                              to choose where fixed files will be written.
+                                Start Repair Run
+                              </span>
+                              {". Photos and videos are copied with the information from their .json files."}
                             </li>
                             <li>
                               <span className="text-(--help-strong) font-medium">
                                 ③
                               </span>{" "}
-                              Expand{" "}
+                              {"Open "}
                               <span className="text-(--help-strong)">
-                                Repair options
-                              </span>{" "}
-                              to enable or disable individual fixes.
+                                Organise
+                              </span>
+                              {" and pick the output folder."}
                             </li>
                             <li>
                               <span className="text-(--help-strong) font-medium">
                                 ④
                               </span>{" "}
-                              Click{" "}
-                              <span className="text-(--help-green) font-medium">
-                                Start Repair Run
-                              </span>
-                              . Progress and logs appear below.
+                              {"Step through dates, arranging and splitting. Skip whatever you do not need."}
                             </li>
                             <li>
                               <span className="text-(--help-strong) font-medium">
                                 ⑤
                               </span>{" "}
-                              When done, click{" "}
+                              {"Check the preview, then click "}
                               <span className="text-(--help-strong)">
-                                View Report
-                              </span>{" "}
-                              to inspect detailed results.
+                                Start Organising
+                              </span>
+                              {"."}
                             </li>
                           </ol>
                         </div>
@@ -1554,24 +985,6 @@ const App = () => {
             <button
               type="button"
               onClick={() => {
-                handleTabClick("repair");
-              }}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-hidden focus-visible:ring-2 ${
-                activeTab === "repair"
-                  ? isLightTheme
-                    ? "border border-[#b47a52]/25 bg-white text-[#4b3a2d] shadow-xs"
-                    : "border border-[#e29259]/25 bg-[#392f27] text-white shadow-xs"
-                  : isLightTheme
-                    ? "text-[#6e5a4a] hover:text-[#4b3a2d]"
-                    : "text-[#b9b0a9]/75 hover:text-[#e4dcd5]"
-              } focus-visible:ring-[#c49f61]/45`}
-            >
-              <Wrench className="h-4 w-4" aria-hidden="true" />
-              Repair
-            </button>
-            <button
-              type="button"
-              onClick={() => {
                 handleTabClick("organise");
               }}
               className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-hidden focus-visible:ring-2 ${
@@ -1586,6 +999,24 @@ const App = () => {
             >
               <Layers2 className="h-4 w-4" aria-hidden="true" />
               Organise
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                handleTabClick("repair");
+              }}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-display text-base font-semibold transition focus:outline-hidden focus-visible:ring-2 ${
+                activeTab === "repair"
+                  ? isLightTheme
+                    ? "border border-[#b47a52]/25 bg-white text-[#4b3a2d] shadow-xs"
+                    : "border border-[#e29259]/25 bg-[#392f27] text-white shadow-xs"
+                  : isLightTheme
+                    ? "text-[#6e5a4a] hover:text-[#4b3a2d]"
+                    : "text-[#b9b0a9]/75 hover:text-[#e4dcd5]"
+              } focus-visible:ring-[#c49f61]/45`}
+            >
+              <Wrench className="h-4 w-4" aria-hidden="true" />
+              Google Takeout Manager
             </button>
           </div>
 
@@ -1656,82 +1087,6 @@ const App = () => {
                       theme={theme}
                     >
                       <div className="grid grid-cols-1 gap-3">
-                        <label
-                          className={`option-row ${isProcessing ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}
-                        >
-                          <input
-                            type="checkbox"
-                            className="peer sr-only"
-                            checked={options.writeMetadata}
-                            onChange={() => {
-                              void handleOptionToggle("writeMetadata");
-                            }}
-                            disabled={isProcessing}
-                          />
-                          <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
-                          >
-                            <svg
-                              className="h-4 w-4"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M5 12.5L9.5 17L19 7.5"
-                                stroke="currentColor"
-                                strokeWidth="2.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </span>
-                          <div className="relative ml-0.5 inline-flex items-center gap-2">
-                            <span
-                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
-                            >
-                              Restore metadata
-                            </span>
-                            <span className="group/metadata-help relative inline-flex h-5 w-5 items-center justify-center">
-                              <Info
-                                className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                aria-hidden="true"
-                              />
-                              <span
-                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/metadata-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                              >
-                                Restores sidecar-based metadata by:
-                                <br />
-                                - writing capture date/time from the Takeout
-                                sidecar
-                                <br />
-                                - mirroring date, title, and description across
-                                compatible metadata formats
-                                <br />
-                                - writing GPS coordinates and altitude when
-                                available
-                                <br />- matching sidecar JSON files using exact,
-                                fuzzy, and title-based strategies
-                                <br />- applying confidence thresholds so
-                                low-confidence matches are skipped to avoid
-                                incorrect metadata links
-                                <br />( photo.jpg vs
-                                photo.jpg.supplemental-meta.json: High score,
-                                accepted. photo.jpg vs metadata.json: Low score,
-                                rejected. )
-                                <br />- ignoring 0,0 Google Takeout placeholders
-                                when enabled below
-                                <br />- syncing the file modified time from the
-                                trusted sidecar capture timestamp
-                                <br />- restoring the .MOV extension for
-                                QuickTime-branded files
-                                <br />- skipping date restoration when no
-                                trusted sidecar timestamp is available
-                              </span>
-                            </span>
-                          </div>
-                        </label>
-
                         <label
                           className={`option-row ${isProcessing ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}
                         >
@@ -1843,83 +1198,6 @@ const App = () => {
                           </div>
                         </label>
 
-                        <label
-                          className={`option-row ${isProcessing ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}
-                        >
-                          <input
-                            type="checkbox"
-                            className="peer sr-only"
-                            checked={options.createYearMonthSubfolders}
-                            onChange={() => {
-                              void handleOptionToggle(
-                                "createYearMonthSubfolders",
-                              );
-                            }}
-                            disabled={isProcessing}
-                          />
-                          <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
-                          >
-                            <svg
-                              className="h-4 w-4"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M5 12.5L9.5 17L19 7.5"
-                                stroke="currentColor"
-                                strokeWidth="2.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </span>
-                          <span
-                            className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
-                          >
-                            Create year-month subfolders
-                          </span>
-                        </label>
-
-                        <label
-                          className={`option-row ${isProcessing ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}
-                        >
-                          <input
-                            type="checkbox"
-                            className="peer sr-only"
-                            checked={options.createYearSubfoldersOnly}
-                            onChange={() => {
-                              void handleOptionToggle(
-                                "createYearSubfoldersOnly",
-                              );
-                            }}
-                            disabled={isProcessing}
-                          />
-                          <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
-                          >
-                            <svg
-                              className="h-4 w-4"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              aria-hidden="true"
-                            >
-                              <path
-                                d="M5 12.5L9.5 17L19 7.5"
-                                stroke="currentColor"
-                                strokeWidth="2.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </span>
-                          <span
-                            className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
-                          >
-                            Create year subfolders only
-                          </span>
-                        </label>
                       </div>
                     </AccordionItem>
                   </Accordion>
@@ -2035,525 +1313,28 @@ const App = () => {
                 ) : null}
               </div>
 
-              <div className="mt-4">
-                <div
-                  className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(226,146,89,0.14)] ${isLightTheme ? "border-[#b47a52]/35 bg-[#f9f1eb]" : "border-[#e29259]/35 bg-[#322922]/95"}`}
-                >
-                  <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-[#ffffff]/5 to-transparent" />
-                  <div
-                    className="h-full rounded-full bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] shadow-[0_0_16px_rgba(226,146,89,0.42)] transition-all duration-500 ease-out"
-                    style={{ width: `${percent}%` }}
-                  />
-                </div>
-                <p
-                  className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#665243]" : "text-[#b9b0a9]/90"}`}
-                >
-                  {percent}%
-                </p>
-              </div>
-
-              <div className="mt-3 min-h-6">
-                {warningText ? (
-                  <p
-                    className={`rounded-xl border px-3 py-2 font-body text-sm ${isLightTheme ? "border-rose-300/38 bg-rose-100/70 text-rose-700" : "border-rose-300/30 bg-rose-500/10 text-rose-200"}`}
-                  >
-                    {warningText}
-                  </p>
-                ) : (
-                  <p
-                    className={`font-body text-sm ${isLightTheme ? "text-[#776659]" : "text-[#b9b0a9]/75"}`}
-                  >
-                    No warnings.
-                  </p>
-                )}
-              </div>
-
-              <div
-                ref={logsContainerRef}
-                className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#b47a52]/30 bg-[#fcf8f5]/92" : "border-[#e29259]/25 bg-[#261e18]/80"}`}
-              >
-                {logs.length === 0 ? (
-                  <div className="flex h-full items-center justify-center text-center">
-                    <p
-                      className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#7e6a5b]" : "text-[#ac9e94]"}`}
-                    >
-                      Activity logs will appear here.
-                    </p>
-                  </div>
-                ) : (
-                  logs.map((entry) => {
-                    const visuals = logVisualByLevel[entry.level];
-                    const message = entry.text.replace(
-                      /^\[(INFO|WARN|ERROR)\]\s*/i,
-                      "",
-                    );
-
-                    return (
-                      <article
-                        key={entry.id}
-                        className={`${visuals.cardClassName} mb-2 rounded-xl border p-2.5 last:mb-0`}
-                      >
-                        <div className="flex items-start gap-2.5">
-                          <div
-                            className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#765e4b]/15 bg-[#f9f1eb]" : "border-white/10 bg-[#2a221c]/80"}`}
-                          >
-                            <visuals.Icon
-                              className={`${visuals.iconClassName} h-4 w-4`}
-                              aria-hidden="true"
-                            />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <span
-                              className={`${visuals.chipClassName} inline-flex rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.2em]`}
-                            >
-                              {visuals.label}
-                            </span>
-                            <p
-                              className={`${visuals.textClassName} mt-1 wrap-break-word`}
-                            >
-                              {message}
-                            </p>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })
-                )}
-              </div>
+              <RunLog
+                percent={percent}
+                warningText={warningText}
+                logs={logs}
+                logRef={logsContainerRef}
+                isLightTheme={isLightTheme}
+              />
             </>
           )}
 
           {/* ── Organise tab ─────────────────────────────────────────────── */}
-          {
-            activeTab === "organise" && (
-              <>
-                <div className="mt-4 flex flex-col gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleOrgFolderSelect();
-                    }}
-                    disabled={isOrgProcessing}
-                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-[#e29259]/25 bg-[#392f27]/70 hover:border-[#f07152]/65 hover:bg-[#43372d]/85"}`}
-                  >
-                    <p
-                      className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
-                    >
-                      <FolderOpen className="h-5 w-5" aria-hidden="true" />
-                      Select Folder to Organise
-                    </p>
-                    <p
-                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#b9b0a9]/85"}`}
-                    >
-                      {orgSelectedFolder ?? "No folder selected"}
-                    </p>
-                  </button>
-
-                  <Accordion theme={theme} defaultValue="org-folder-options">
-                      <AccordionItem
-                        value="org-folder-options"
-                        title="Folder options"
-                        theme={theme}
-                      >
-                        <div className="grid grid-cols-2 gap-3">
-                          <CheckboxRow
-                            label="Flatten months into years"
-                            checked={orgOptions.flattenMonthsToYears}
-                            onChange={() => {
-                              handleOrgOptionToggle("flattenMonthsToYears");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                          <CheckboxRow
-                            label={
-                              <>
-                                Flatten all data to selected folder
-                                <span className="group/org-flatten-all-help relative inline-flex h-5 w-5 items-center justify-center">
-                                  <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-flatten-all-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                                  >
-                                    Recursively moves every file from all
-                                    sub-folders directly into the selected
-                                    folder, regardless of how deeply nested
-                                    they are. All empty sub-folders are removed
-                                    afterwards. Not compatible with other folder
-                                    options.
-                                  </span>
-                                </span>
-                              </>
-                            }
-                            checked={orgOptions.flattenAllToRoot}
-                            onChange={() => {
-                              handleOrgOptionToggle("flattenAllToRoot");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                          <CheckboxRow
-                            label={
-                              <>
-                                Flatten data into halves
-                                <span className="group/org-halves-help relative inline-flex h-5 w-5 items-center justify-center">
-                                  <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-halves-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                                  >
-                                    Recursively scans the selected folder and
-                                    creates two sub-folders named{" "}
-                                    <strong>H1</strong> and{" "}
-                                    <strong>H2</strong>, distributing all files
-                                    as evenly as possible by total size. Every
-                                    file is always included — if a perfect split
-                                    isn&apos;t possible, the remainder goes into
-                                    H1. Not compatible with other folder
-                                    options.
-                                  </span>
-                                </span>
-                              </>
-                            }
-                            checked={Boolean(orgOptions.flattenIntoHalves)}
-                            onChange={() => {
-                              handleOrgOptionToggle("flattenIntoHalves");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                          <CheckboxRow
-                            label={
-                              <>
-                                Arrange into year/month folders
-                                <span className="group/org-year-month-help relative inline-flex h-5 w-5 items-center justify-center">
-                                  <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-year-month-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                                  >
-                                    Moves all media files into{" "}
-                                    <strong>YYYY/MM</strong> sub-folders based
-                                    on each file&apos;s modification date.
-                                    Files already in the correct folder are
-                                    skipped. Not compatible with other folder
-                                    options.
-                                  </span>
-                                </span>
-                              </>
-                            }
-                            checked={Boolean(orgOptions.arrangeIntoYearMonth)}
-                            onChange={() => {
-                              handleOrgOptionToggle("arrangeIntoYearMonth");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                          <CheckboxRow
-                            label={
-                              <>
-                                Write modified date to created date
-                                <span className="group/org-mod-to-created-help relative inline-flex h-5 w-5 items-center justify-center">
-                                  <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-mod-to-created-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                                  >
-                                    Scans all media files in the selected folder
-                                    recursively and sets the created date equal
-                                    to the modified date, making both values
-                                    identical. Also updates embedded date
-                                    metadata tags (DateTimeOriginal, CreateDate,
-                                    etc.) to match.
-                                  </span>
-                                </span>
-                              </>
-                            }
-                            checked={Boolean(orgOptions.writeModifiedToCreated)}
-                            onChange={() => {
-                              handleOrgOptionToggle("writeModifiedToCreated");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                          <CheckboxRow
-                            label={
-                              <>
-                                Write created date to modified date
-                                <span className="group/org-created-to-mod-help relative inline-flex h-5 w-5 items-center justify-center">
-                                  <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-created-to-mod-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                                  >
-                                    Scans all media files in the selected folder
-                                    recursively and sets the modified date equal
-                                    to the created date, making both values
-                                    identical. Also updates embedded date
-                                    metadata tags (DateTimeOriginal, CreateDate,
-                                    etc.) to match.
-                                  </span>
-                                </span>
-                              </>
-                            }
-                            checked={Boolean(orgOptions.writeCreatedToModified)}
-                            onChange={() => {
-                              handleOrgOptionToggle("writeCreatedToModified");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                          <CheckboxRow
-                            label={
-                              <>
-                                Coerce dates to lowest value
-                                <span className="group/org-coerce-help relative inline-flex h-5 w-5 items-center justify-center">
-                                  <Info
-                                    className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                    aria-hidden="true"
-                                  />
-                                  <span
-                                    className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-coerce-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                                  >
-                                    Scans all media files in the selected folder
-                                    recursively, compares the created and
-                                    modified dates, and sets both to whichever
-                                    is earlier. Also updates embedded date
-                                    metadata tags (DateTimeOriginal, CreateDate,
-                                    etc.) to match.
-                                  </span>
-                                </span>
-                              </>
-                            }
-                            checked={Boolean(orgOptions.coerceBothToLowest)}
-                            onChange={() => {
-                              handleOrgOptionToggle("coerceBothToLowest");
-                            }}
-                            disabled={isOrgProcessing}
-                            isLightTheme={isLightTheme}
-                          />
-                        </div>
-                      </AccordionItem>
-                  </Accordion>
-
-                  <Accordion theme={theme}>
-                    <AccordionItem
-                      value="org-supporting-options"
-                      title="Supporting options"
-                      theme={theme}
-                    >
-                      <div className="grid grid-cols-1 gap-3">
-                        <CheckboxRow
-                          label="Remove empty folders"
-                          checked={orgOptions.removeEmptyFolders}
-                          onChange={() => {
-                            handleOrgOptionToggle("removeEmptyFolders");
-                          }}
-                          disabled={isOrgProcessing}
-                          isLightTheme={isLightTheme}
-                        />
-                        <CheckboxRow
-                          label={
-                            <>
-                              Create temporary folder for review
-                              <span className="group/org-temp-help relative inline-flex h-5 w-5 items-center justify-center">
-                                <Info
-                                  className={`h-4 w-4 ${isLightTheme ? "text-[#9e6f4f]" : "text-[#e0aa86]"}`}
-                                  aria-hidden="true"
-                                />
-                                <span
-                                  className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-80 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/org-temp-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
-                                >
-                                  Runs organisation in a temporary folder
-                                  inside your selected directory so you can
-                                  review the result first. Compatible with any
-                                  folder option.
-                                </span>
-                              </span>
-                            </>
-                          }
-                          checked={Boolean(orgOptions.createTempFolderForReview)}
-                          onChange={() => {
-                            handleOrgOptionToggle("createTempFolderForReview");
-                          }}
-                          disabled={isOrgProcessing}
-                          isLightTheme={isLightTheme}
-                        />
-                      </div>
-                    </AccordionItem>
-                  </Accordion>
-
-                  {!hasFolderActionSelected && (
-                    <p
-                      className={`rounded-xl px-3 py-2 font-body text-xs ${isLightTheme ? "bg-amber-50 text-amber-700" : "bg-amber-500/10 text-amber-300/90"}`}
-                    >
-                      Select a folder action to enable organising.
-                    </p>
-                  )}
-                </div>
-
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void handleOrgStart();
-                    }}
-                    disabled={
-                      isOrgProcessing ||
-                      !orgSelectedFolder ||
-                      !hasFolderActionSelected
-                    }
-                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-4 py-3 font-display text-xl font-semibold text-[#251e18] transition hover:from-[#ddba81] hover:via-[#f3aa78] hover:to-[#fe977e] disabled:cursor-not-allowed disabled:text-[#9f958d] ${isLightTheme ? "disabled:from-[#d3cbc5] disabled:via-[#d3cbc5] disabled:to-[#d3cbc5]" : "disabled:from-[#6a6058] disabled:via-[#6a6058] disabled:to-[#6a6058] disabled:text-[#d3cac3]"}`}
-                  >
-                    {isOrgProcessing ? (
-                      <LoaderCircle
-                        className="h-5 w-5 animate-spin"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Layers2 className="h-5 w-5" aria-hidden="true" />
-                    )}
-                    {isOrgProcessing ? "Organising\u2026" : "Start Organising"}
-                  </button>
-
-                  <div
-                    className={`rounded-2xl border px-4 py-3 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90" : "border-[#e29259]/30 bg-[#322922]/75"}`}
-                  >
-                    <p
-                      className={`font-body text-sm ${isLightTheme ? "text-[#9a5927]" : "text-[#e29259]/85"}`}
-                    >
-                      Status
-                    </p>
-                    <p
-                      className={`truncate font-body text-base ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
-                    >
-                      {orgStatusText}
-                    </p>
-                  </div>
-
-                  {orgCanReset ? (
-                    <button
-                      type="button"
-                      onClick={handleOrgResetQueue}
-                      className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-[#f07152]/35 bg-[#f07152]/10 text-[#f5dbc8] hover:border-[#f07152]/70 hover:bg-[#f07152]/20"}`}
-                    >
-                      <RotateCcw className="h-5 w-5" aria-hidden="true" />
-                      Organise another folder
-                    </button>
-                  ) : null}
-
-                  {orgCompletedSummary ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOrgIsReportOpen(true);
-                      }}
-                      className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5] hover:border-[#f07152]/60 hover:bg-[#42362c]/85"}`}
-                    >
-                      <FileText className="h-5 w-5" aria-hidden="true" />
-                      View organise report
-                    </button>
-                  ) : null}
-                </div>
-
-                <div className="mt-4">
-                  <div
-                    className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(226,146,89,0.14)] ${isLightTheme ? "border-[#b47a52]/35 bg-[#f9f1eb]" : "border-[#e29259]/35 bg-[#322922]/95"}`}
-                  >
-                    <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-[#ffffff]/5 to-transparent" />
-                    <div
-                      className="h-full rounded-full bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] shadow-[0_0_16px_rgba(226,146,89,0.42)] transition-all duration-500 ease-out"
-                      style={{ width: `${orgPercent}%` }}
-                    />
-                  </div>
-                  <p
-                    className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#665243]" : "text-[#b9b0a9]/90"}`}
-                  >
-                    {orgPercent}%
-                  </p>
-                </div>
-
-                <div className="mt-3 min-h-6">
-                  {orgWarningText ? (
-                    <p
-                      className={`rounded-xl border px-3 py-2 font-body text-sm ${isLightTheme ? "border-rose-300/38 bg-rose-100/70 text-rose-700" : "border-rose-300/30 bg-rose-500/10 text-rose-200"}`}
-                    >
-                      {orgWarningText}
-                    </p>
-                  ) : (
-                    <p
-                      className={`font-body text-sm ${isLightTheme ? "text-[#776659]" : "text-[#b9b0a9]/75"}`}
-                    >
-                      No warnings.
-                    </p>
-                  )}
-                </div>
-
-                <div
-                  ref={orgLogsContainerRef}
-                  className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#b47a52]/30 bg-[#fcf8f5]/92" : "border-[#e29259]/25 bg-[#261e18]/80"}`}
-                >
-                  {orgLogs.length === 0 ? (
-                    <div className="flex h-full items-center justify-center text-center">
-                      <p
-                        className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#7e6a5b]" : "text-[#ac9e94]"}`}
-                      >
-                        Activity logs will appear here.
-                      </p>
-                    </div>
-                  ) : (
-                    orgLogs.map((entry) => {
-                      const visuals = logVisualByLevel[entry.level];
-                      const message = entry.text.replace(
-                        /^\[(INFO|WARN|ERROR)\]\s*/i,
-                        "",
-                      );
-
-                      return (
-                        <article
-                          key={entry.id}
-                          className={`${visuals.cardClassName} mb-2 rounded-xl border p-2.5 last:mb-0`}
-                        >
-                          <div className="flex items-start gap-2.5">
-                            <div
-                              className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#765e4b]/15 bg-[#f9f1eb]" : "border-white/10 bg-[#2a221c]/80"}`}
-                            >
-                              <visuals.Icon
-                                className={`${visuals.iconClassName} h-4 w-4`}
-                                aria-hidden="true"
-                              />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span
-                                className={`${visuals.chipClassName} inline-flex rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.2em]`}
-                              >
-                                {visuals.label}
-                              </span>
-                              <p
-                                className={`${visuals.textClassName} mt-1 wrap-break-word`}
-                              >
-                                {message}
-                              </p>
-                            </div>
-                          </div>
-                        </article>
-                      );
-                    })
-                  )}
-                </div>
-              </>
-            ) /* end organise tab */
-          }
+          {/* Stays mounted so its choices and results survive a tab switch. */}
+          <div hidden={activeTab !== "organise"}>
+            <OrganiseTab
+              theme={theme}
+              onBusyChange={(isBusy) => {
+                setActiveJob(isBusy ? "organise" : null);
+              }}
+              onPendingReviewChange={setHasPendingReview}
+              requestConfirmation={requestConfirmation}
+            />
+          </div>
 
           {/* ── Toast overlay ────────────────────────────────────────────── */}
           {toast ? (
@@ -2576,16 +1357,6 @@ const App = () => {
           open={isReportOpen}
           onOpenChange={setIsReportOpen}
           summary={completedSummary}
-          theme={theme}
-        />
-      ) : null}
-      {orgCompletedSummary ? (
-        <OrganiseReportDialog
-          open={orgIsReportOpen}
-          onOpenChange={setOrgIsReportOpen}
-          summary={orgCompletedSummary}
-          onApplyTempReview={handleApplyOrgTempReview}
-          isApplyingTempReview={isApplyingOrgTempReview}
           theme={theme}
         />
       ) : null}

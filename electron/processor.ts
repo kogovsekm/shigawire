@@ -3,15 +3,12 @@ import path from "node:path";
 import { ExifTool } from "exiftool-vendored";
 
 import type {
-  FinalizeTempOrganiseResult,
   FileOutcome,
   FileOutcomeTag,
   FolderTreeNode,
   PathValidationError,
   PathValidationResult,
   ProblemFile,
-  PostProcessRequest,
-  PostProcessSummary,
   ProcessRequest,
   ProcessReport,
   ProcessSummary,
@@ -20,6 +17,17 @@ import type {
   SidecarMatchStrategy,
   SidecarMetadata,
 } from "./types.js";
+import {
+  ignoredOutputMetadataEntries,
+  isMediaFile,
+  collectFilesRecursively,
+  fileExists,
+  resolveCollisionPath,
+  toExifDate,
+  toIsoDate,
+  EXIFTOOL_METADATA_TIMEOUT_MS,
+  normalizeError,
+} from "./fileUtils.js";
 
 type MetadataApplyResult = {
   mirroredMetadata: boolean;
@@ -42,7 +50,6 @@ type SidecarMatchResult = {
   strategy: SidecarMatchStrategy;
 };
 
-const EXIFTOOL_METADATA_TIMEOUT_MS = 45000;
 const EXIFTOOL_MOV_RESTORE_TIMEOUT_MS = 20000;
 const MIN_FUZZY_SIDECAR_SCORE = 300;
 const MIN_TITLE_SIDECAR_SCORE = 360;
@@ -55,39 +62,6 @@ type ProcessorRuntimeOptions = {
   movRestoreTimeoutMs: number;
 };
 
-const mediaExtensions = new Set([
-  ".jpg",
-  ".jpeg",
-  ".png",
-  ".gif",
-  ".heic",
-  ".heif",
-  ".webp",
-  ".mp4",
-  ".mov",
-  ".m4v",
-  ".avi",
-  ".mkv",
-  ".3gp",
-]);
-
-const ignoredOutputMetadataEntries = new Set([
-  ".DS_Store",
-  ".directory",
-  ".fseventsd",
-  ".Spotlight-V100",
-  ".TemporaryItems",
-  ".Trash",
-  ".Trash-1000",
-  ".Trashes",
-  ".apdisk",
-  "$RECYCLE.BIN",
-  "desktop.ini",
-  "ehthumbs.db",
-  "System Volume Information",
-  "Thumbs.db",
-]);
-
 /**
  * @description Type guard for plain object-like values.
  * @param value Candidate value.
@@ -95,61 +69,6 @@ const ignoredOutputMetadataEntries = new Set([
  */
 const isRecord = (value: unknown): value is Record<string, unknown> => {
   return typeof value === "object" && value !== null;
-};
-
-/**
- * @description Checks whether a file path points to a supported media extension.
- * @param filePath File path to inspect.
- * @returns True when extension is supported.
- */
-const isMediaFile = (filePath: string): boolean => {
-  const extension = path.extname(filePath).toLowerCase();
-  return mediaExtensions.has(extension);
-};
-
-/**
- * @description Recursively enumerates files under a root directory.
- * @param rootPath Root path to traverse.
- * @returns Flat array of absolute file paths.
- */
-const collectFilesRecursively = async (
-  rootPath: string,
-): Promise<Array<string>> => {
-  const files: Array<string> = [];
-  const queue: Array<string> = [rootPath];
-
-  while (queue.length > 0) {
-    const current = queue.pop();
-    if (!current) {
-      continue;
-    }
-
-    const entries = await fs.readdir(current, { withFileTypes: true });
-    for (const entry of entries) {
-      const fullPath = path.join(current, entry.name);
-      if (entry.isDirectory()) {
-        queue.push(fullPath);
-      } else {
-        files.push(fullPath);
-      }
-    }
-  }
-
-  return files;
-};
-
-/**
- * @description Tests whether a path exists.
- * @param targetPath Path to test.
- * @returns True when path is accessible.
- */
-const fileExists = async (targetPath: string): Promise<boolean> => {
-  try {
-    await fs.access(targetPath);
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 const isIgnorableOutputEntry = (entryName: string): boolean => {
@@ -259,30 +178,6 @@ const validateProcessPaths = async (
     valid: errors.length === 0,
     errors,
   };
-};
-
-/**
- * @description Resolves a non-conflicting output path by appending a random suffix when needed.
- * @param initialPath Preferred output path.
- * @returns Available path that does not currently exist.
- */
-const resolveCollisionPath = async (initialPath: string): Promise<string> => {
-  if (!(await fileExists(initialPath))) {
-    return initialPath;
-  }
-
-  const parsed = path.parse(initialPath);
-
-  for (;;) {
-    const randomPart = Math.floor(Math.random() * 1000000).toString();
-    const candidate = path.join(
-      parsed.dir,
-      `${parsed.name}-${randomPart}${parsed.ext}`,
-    );
-    if (!(await fileExists(candidate))) {
-      return candidate;
-    }
-  }
 };
 
 /**
@@ -645,33 +540,6 @@ const parseSidecarMetadata = async (
 };
 
 /**
- * @description Formats a Date for EXIF tag writes.
- * @param value Date to format.
- * @returns EXIF formatted datetime string.
- */
-const padDatePart = (value: number): string => {
-  return String(value).padStart(2, "0");
-};
-
-/**
- * @description Formats a Date for EXIF tag writes using the exact UTC instant from Takeout metadata.
- * @param value Date to format.
- * @returns EXIF formatted datetime string.
- */
-const toExifDate = (value: Date): string => {
-  return `${value.getUTCFullYear()}:${padDatePart(value.getUTCMonth() + 1)}:${padDatePart(value.getUTCDate())} ${padDatePart(value.getUTCHours())}:${padDatePart(value.getUTCMinutes())}:${padDatePart(value.getUTCSeconds())}`;
-};
-
-/**
- * @description Formats a Date for ISO-style metadata namespaces.
- * @param value Date to format.
- * @returns ISO 8601 timestamp string.
- */
-const toIsoDate = (value: Date): string => {
-  return value.toISOString();
-};
-
-/**
  * @description Writes available sidecar metadata into a media file using ExifTool.
  * @param mediaPath Media file path.
  * @param sidecarMetadata Parsed sidecar metadata.
@@ -781,67 +649,6 @@ const maybeRestoreMovExtension = async (
 };
 
 /**
- * @description Resolves the best available date for folder organization.
- * @param mediaPath Media path.
- * @param sidecarMetadata Optional sidecar metadata.
- * @returns Date from sidecar or filesystem timestamps.
- */
-const resolveFileDate = async (
-  mediaPath: string,
-  sidecarMetadata: SidecarMetadata | null,
-): Promise<Date> => {
-  if (sidecarMetadata?.takenAt) {
-    return sidecarMetadata.takenAt;
-  }
-
-  const stats = await fs.stat(mediaPath);
-  return stats.mtime;
-};
-
-/**
- * @description Resolves destination year/month directory beneath the selected output root.
- * @param outputPath User-selected output folder.
- * @param mediaPath Media file path.
- * @param sidecarMetadata Optional sidecar metadata.
- * @returns Absolute target directory path.
- */
-const resolveYearMonthTargetDir = async (
-  outputPath: string,
-  mediaPath: string,
-  sidecarMetadata: SidecarMetadata | null,
-): Promise<string> => {
-  const date = await resolveFileDate(mediaPath, sidecarMetadata);
-  const year = String(date.getFullYear());
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-
-  const targetDir = path.join(outputPath, year, month);
-  await fs.mkdir(targetDir, { recursive: true });
-
-  return targetDir;
-};
-
-/**
- * @description Resolves destination year-only directory beneath the selected output root.
- * @param outputPath User-selected output folder.
- * @param mediaPath Media file path.
- * @param sidecarMetadata Optional sidecar metadata.
- * @returns Absolute target directory path.
- */
-const resolveYearTargetDir = async (
-  outputPath: string,
-  mediaPath: string,
-  sidecarMetadata: SidecarMetadata | null,
-): Promise<string> => {
-  const date = await resolveFileDate(mediaPath, sidecarMetadata);
-  const year = String(date.getFullYear());
-
-  const targetDir = path.join(outputPath, year);
-  await fs.mkdir(targetDir, { recursive: true });
-
-  return targetDir;
-};
-
-/**
  * @description Builds sidecar lookup structures for exact path, directory-level matching, and cached title checks.
  * @param allFiles All discovered files.
  * @returns Lookup data for sidecar resolution.
@@ -872,19 +679,6 @@ const buildSidecarLookup = (allFiles: Array<string>): SidecarLookup => {
     byDirectory,
     titleCache,
   };
-};
-
-/**
- * @description Normalizes unknown errors to user-safe log strings.
- * @param error Unknown thrown value.
- * @returns Human-readable message.
- */
-const normalizeError = (error: unknown): string => {
-  if (error instanceof Error) {
-    return error.message;
-  }
-
-  return "Unknown error";
 };
 
 /**
@@ -1168,15 +962,10 @@ export const processTakeoutFolder = async (
       const relativePath = path.relative(inputPath, mediaFile);
       const relativeDir = path.dirname(relativePath);
 
-      const baseOutputDir = request.options.createYearMonthSubfolders
-        ? await resolveYearMonthTargetDir(
-            outputPath,
-            mediaFile,
-            sidecarMetadata,
-          )
-        : request.options.createYearSubfoldersOnly
-          ? await resolveYearTargetDir(outputPath, mediaFile, sidecarMetadata)
-          : path.join(outputPath, relativeDir === "." ? "" : relativeDir);
+      const baseOutputDir = path.join(
+        outputPath,
+        relativeDir === "." ? "" : relativeDir,
+      );
 
       await fs.mkdir(baseOutputDir, { recursive: true });
 
@@ -1196,88 +985,84 @@ export const processTakeoutFolder = async (
         throwIfAborted(abortSignal);
         await fs.copyFile(mediaFile, currentMediaPath);
 
-        if (request.options.writeMetadata) {
-          if (sidecarMetadata && hasUsefulMetadata(sidecarMetadata)) {
-            try {
-              const metadataResult = await withTimeout(
-                "Metadata merge",
-                metadataTimeoutMs,
-                async () => {
-                  return applyMetadata(
-                    currentMediaPath,
-                    sidecarMetadata,
-                    exiftoolClient,
-                  );
-                },
-                restartExifToolClient,
-              );
-              metadataMerged = true;
-              metadataMirrored = metadataResult.mirroredMetadata;
-            } catch (metadataError: unknown) {
-              const metadataMessage = `Metadata merge failed for ${path.basename(currentMediaPath)}: ${normalizeError(metadataError)}. File was copied without metadata changes.`;
-              warnings.push(metadataMessage);
-              outcomeTags.push("warning");
-              outcomeMessage = metadataMessage;
-              problemFiles.push({
-                filePath: currentMediaPath,
-                message: metadataMessage,
-              });
-            }
-
-            if (sidecarMetadata.takenAt) {
-              try {
-                await syncFilesystemTime(
-                  currentMediaPath,
-                  sidecarMetadata.takenAt,
-                );
-                syncedFileTime = true;
-              } catch (filesystemTimeError: unknown) {
-                const filesystemTimeMessage = `Filesystem time sync failed for ${path.basename(currentMediaPath)}: ${normalizeError(filesystemTimeError)}. Original filesystem times were preserved.`;
-                warnings.push(filesystemTimeMessage);
-                outcomeTags.push("warning");
-                outcomeMessage = outcomeMessage ?? filesystemTimeMessage;
-                problemFiles.push({
-                  filePath: currentMediaPath,
-                  message: filesystemTimeMessage,
-                });
-              }
-            }
-          } else {
-            const message = `No useful metadata found for ${path.basename(currentMediaPath)}`;
-            warnings.push(message);
-            skippedMetadataFiles.push(currentMediaPath);
-            outcomeTags.push("metadata skipped");
-            outcomeMessage = message;
-          }
-        }
-
-        if (request.options.writeMetadata) {
+        if (sidecarMetadata && hasUsefulMetadata(sidecarMetadata)) {
           try {
-            const updatedMediaPath = await withTimeout(
-              "MOV extension restore",
-              movRestoreTimeoutMs,
+            const metadataResult = await withTimeout(
+              "Metadata merge",
+              metadataTimeoutMs,
               async () => {
-                return maybeRestoreMovExtension(
+                return applyMetadata(
                   currentMediaPath,
+                  sidecarMetadata,
                   exiftoolClient,
                 );
               },
               restartExifToolClient,
             );
-            if (updatedMediaPath !== currentMediaPath) {
-              restoredMov = true;
-            }
-            currentMediaPath = updatedMediaPath;
-          } catch (restoreError: unknown) {
-            const restoreMessage = `MOV extension restore failed for ${path.basename(currentMediaPath)}: ${normalizeError(restoreError)}. File was copied with original extension.`;
-            warnings.push(restoreMessage);
+            metadataMerged = true;
+            metadataMirrored = metadataResult.mirroredMetadata;
+          } catch (metadataError: unknown) {
+            const metadataMessage = `Metadata merge failed for ${path.basename(currentMediaPath)}: ${normalizeError(metadataError)}. File was copied without metadata changes.`;
+            warnings.push(metadataMessage);
             outcomeTags.push("warning");
-            outcomeMessage = outcomeMessage ?? restoreMessage;
+            outcomeMessage = metadataMessage;
             problemFiles.push({
               filePath: currentMediaPath,
-              message: restoreMessage,
+              message: metadataMessage,
             });
           }
+
+          if (sidecarMetadata.takenAt) {
+            try {
+              await syncFilesystemTime(
+                currentMediaPath,
+                sidecarMetadata.takenAt,
+              );
+              syncedFileTime = true;
+            } catch (filesystemTimeError: unknown) {
+              const filesystemTimeMessage = `Filesystem time sync failed for ${path.basename(currentMediaPath)}: ${normalizeError(filesystemTimeError)}. Original filesystem times were preserved.`;
+              warnings.push(filesystemTimeMessage);
+              outcomeTags.push("warning");
+              outcomeMessage = outcomeMessage ?? filesystemTimeMessage;
+              problemFiles.push({
+                filePath: currentMediaPath,
+                message: filesystemTimeMessage,
+              });
+            }
+          }
+        } else {
+          const message = `No useful metadata found for ${path.basename(currentMediaPath)}`;
+          warnings.push(message);
+          skippedMetadataFiles.push(currentMediaPath);
+          outcomeTags.push("metadata skipped");
+          outcomeMessage = message;
+        }
+
+        try {
+          const updatedMediaPath = await withTimeout(
+            "MOV extension restore",
+            movRestoreTimeoutMs,
+            async () => {
+              return maybeRestoreMovExtension(
+                currentMediaPath,
+                exiftoolClient,
+              );
+            },
+            restartExifToolClient,
+          );
+          if (updatedMediaPath !== currentMediaPath) {
+            restoredMov = true;
+          }
+          currentMediaPath = updatedMediaPath;
+        } catch (restoreError: unknown) {
+          const restoreMessage = `MOV extension restore failed for ${path.basename(currentMediaPath)}: ${normalizeError(restoreError)}. File was copied with original extension.`;
+          warnings.push(restoreMessage);
+          outcomeTags.push("warning");
+          outcomeMessage = outcomeMessage ?? restoreMessage;
+          problemFiles.push({
+            filePath: currentMediaPath,
+            message: restoreMessage,
+          });
         }
 
         throwIfAborted(abortSignal);
@@ -1387,992 +1172,3 @@ export const processTakeoutFolder = async (
 };
 
 export { PROCESS_ABORTED_MESSAGE, validateProcessPaths };
-
-/**
- * @description Returns true when a folder name looks like a 4-digit year.
- * @param name Directory name to test.
- * @returns True for year folders.
- */
-const isYearFolder = (name: string): boolean => {
-  return /^\d{4}$/.test(name);
-};
-
-/**
- * @description Returns true when a folder name looks like a 2-digit month.
- * @param name Directory name to test.
- * @returns True for month folders.
- */
-const isMonthFolder = (name: string): boolean => {
-  return /^\d{2}$/.test(name);
-};
-
-/**
- * @description Recursively removes all empty directories under a root path.
- * @param dirPath Root directory to clean.
- * @returns Count of removed directories.
- */
-const removeEmptyDirsRecursively = async (dirPath: string): Promise<number> => {
-  let removed = 0;
-  const entries = await fs.readdir(dirPath, { withFileTypes: true });
-
-  for (const entry of entries) {
-    if (!entry.isDirectory()) {
-      continue;
-    }
-
-    const subPath = path.join(dirPath, entry.name);
-    removed += await removeEmptyDirsRecursively(subPath);
-
-    const remaining = await fs.readdir(subPath);
-    if (remaining.length === 0) {
-      await fs.rmdir(subPath);
-      removed += 1;
-    }
-  }
-
-  return removed;
-};
-
-/**
- * @description Creates a temporary folder with a unique name within a parent directory.
- * @param parentPath Parent directory where temp folder will be created.
- * @returns Path to newly created temporary folder.
- */
-const createTempFolder = async (parentPath: string): Promise<string> => {
-  const tempFolderName = `-temp-${Math.random().toString(36).substring(2, 8)}`;
-  const tempPath = path.join(parentPath, tempFolderName);
-  await fs.mkdir(tempPath, { recursive: true });
-  return tempPath;
-};
-
-const isPathInside = (childPath: string, parentPath: string): boolean => {
-  return childPath.startsWith(parentPath + path.sep);
-};
-
-const copyDirectoryEntry = async (
-  sourcePath: string,
-  destinationPath: string,
-): Promise<void> => {
-  const sourceStats = await fs.stat(sourcePath);
-  if (sourceStats.isDirectory()) {
-    await fs.cp(sourcePath, destinationPath, { recursive: true });
-    return;
-  }
-
-  await fs.copyFile(sourcePath, destinationPath);
-};
-
-export const finalizeTempOrganise = async (
-  targetPath: string,
-  tempFolderPath: string,
-): Promise<FinalizeTempOrganiseResult> => {
-  const realTargetPath = await fs.realpath(targetPath).catch(() => null);
-  const realTempPath = await fs.realpath(tempFolderPath).catch(() => null);
-
-  if (!realTargetPath) {
-    throw new Error("Target folder no longer exists.");
-  }
-
-  if (!realTempPath) {
-    throw new Error("Temporary review folder no longer exists.");
-  }
-
-  if (!isPathInside(realTempPath, realTargetPath)) {
-    throw new Error(
-      "Temporary review folder is invalid. It must be inside the selected folder.",
-    );
-  }
-
-  const backupPath = await resolveCollisionPath(
-    path.join(
-      path.dirname(realTargetPath),
-      `${path.basename(realTargetPath)}-backup`,
-    ),
-  );
-
-  const tempFolderName = path.basename(realTempPath);
-
-  try {
-    await fs.mkdir(backupPath, { recursive: true });
-
-    const originalEntries = await fs.readdir(realTargetPath, {
-      withFileTypes: true,
-    });
-
-    for (const entry of originalEntries) {
-      if (entry.name === tempFolderName) {
-        continue;
-      }
-
-      const sourcePath = path.join(realTargetPath, entry.name);
-      const backupEntryPath = path.join(backupPath, entry.name);
-      await copyDirectoryEntry(sourcePath, backupEntryPath);
-    }
-
-    for (const entry of originalEntries) {
-      if (entry.name === tempFolderName) {
-        continue;
-      }
-
-      await fs.rm(path.join(realTargetPath, entry.name), {
-        recursive: true,
-        force: true,
-      });
-    }
-
-    const reviewedEntries = await fs.readdir(realTempPath, {
-      withFileTypes: true,
-    });
-    for (const entry of reviewedEntries) {
-      const sourcePath = path.join(realTempPath, entry.name);
-      const destinationPath = path.join(realTargetPath, entry.name);
-      const { atime, mtime } = await fs.stat(sourcePath);
-      await fs.rename(sourcePath, destinationPath);
-      await fs.utimes(destinationPath, atime, mtime);
-    }
-
-    await fs.rm(realTempPath, { recursive: true, force: true });
-    await fs.rm(backupPath, { recursive: true, force: true });
-
-    return {
-      applied: true,
-      targetPath: realTargetPath,
-    };
-  } catch (error: unknown) {
-    try {
-      const currentEntries = await fs.readdir(realTargetPath, {
-        withFileTypes: true,
-      });
-      for (const entry of currentEntries) {
-        if (entry.name === tempFolderName) {
-          continue;
-        }
-
-        await fs.rm(path.join(realTargetPath, entry.name), {
-          recursive: true,
-          force: true,
-        });
-      }
-
-      const backupEntries = await fs.readdir(backupPath, {
-        withFileTypes: true,
-      });
-      for (const entry of backupEntries) {
-        const sourcePath = path.join(backupPath, entry.name);
-        const destinationPath = path.join(realTargetPath, entry.name);
-        await fs.rename(sourcePath, destinationPath);
-      }
-
-      await fs.rm(backupPath, { recursive: true, force: true });
-    } catch {
-      // Best-effort rollback only.
-    }
-
-    throw new Error(
-      `Failed to apply reviewed organisation result: ${normalizeError(error)}`,
-      { cause: error },
-    );
-  }
-};
-
-/**
- * @description Splits all files under targetPath into two folders (H1/H2) with balanced total size.
- * Uses a greedy descending-size partition so the size difference between halves is minimised.
- * Every file is guaranteed to end up in either H1 or H2 — none are ever skipped.
- * @param targetPath Directory whose files will be split.
- * @param onProgress Progress callback for UI updates.
- * @returns Counts, sizes, and any problem files encountered during the split.
- */
-const splitFilesIntoHalves = async (
-  targetPath: string,
-  onProgress: (update: ProgressUpdate) => void,
-): Promise<{
-  h1FileCount: number;
-  h2FileCount: number;
-  h1SizeBytes: number;
-  h2SizeBytes: number;
-  movedFilesCount: number;
-  warnings: Array<string>;
-  problemFiles: Array<ProblemFile>;
-}> => {
-  const warnings: Array<string> = [];
-  const problemFiles: Array<ProblemFile> = [];
-
-  onProgress({
-    processed: 0,
-    total: 0,
-    currentFile: null,
-    level: "info",
-    message: "Scanning files…",
-  });
-
-  const allFilePaths = await collectFilesRecursively(targetPath);
-
-  const filesWithSizes: Array<{ path: string; size: number }> = [];
-  for (const filePath of allFilePaths) {
-    const stat = await fs.stat(filePath).catch(() => null);
-    filesWithSizes.push({ path: filePath, size: stat?.size ?? 0 });
-  }
-
-  // Greedy largest-first partition — minimises the size imbalance between halves.
-  filesWithSizes.sort((a, b) => b.size - a.size);
-
-  const h1Files: Array<{ path: string; size: number }> = [];
-  const h2Files: Array<{ path: string; size: number }> = [];
-  let h1Total = 0;
-  let h2Total = 0;
-
-  for (const file of filesWithSizes) {
-    if (h1Total <= h2Total) {
-      h1Files.push(file);
-      h1Total += file.size;
-    } else {
-      h2Files.push(file);
-      h2Total += file.size;
-    }
-  }
-
-  const h1Path = path.join(targetPath, "H1");
-  await fs.mkdir(h1Path, { recursive: true });
-
-  // Only create H2 when there are files that belong there.
-  const h2Path = path.join(targetPath, "H2");
-  if (h2Files.length > 0) {
-    await fs.mkdir(h2Path, { recursive: true });
-  }
-
-  const totalFiles = allFilePaths.length;
-  let processed = 0;
-  let movedFilesCount = 0;
-
-  const moveToHalf = async (
-    file: { path: string; size: number },
-    destDir: string,
-    halfLabel: "H1" | "H2",
-  ): Promise<void> => {
-    const fileName = path.basename(file.path);
-    onProgress({
-      processed,
-      total: totalFiles,
-      currentFile: fileName,
-      level: "info",
-      message: `Moving ${fileName} → ${halfLabel}/`,
-    });
-    try {
-      const destPath = await resolveCollisionPath(
-        path.join(destDir, fileName),
-      );
-      const { atime, mtime } = await fs.stat(file.path);
-      await fs.rename(file.path, destPath);
-      await fs.utimes(destPath, atime, mtime);
-      movedFilesCount += 1;
-    } catch (err: unknown) {
-      const message = `Failed to move ${fileName}: ${normalizeError(err)}`;
-      warnings.push(message);
-      problemFiles.push({ filePath: file.path, message });
-    }
-    processed += 1;
-  };
-
-  for (const file of h1Files) {
-    await moveToHalf(file, h1Path, "H1");
-  }
-  for (const file of h2Files) {
-    await moveToHalf(file, h2Path, "H2");
-  }
-
-  // Clean up any directories that became empty after the moves.
-  await removeEmptyDirsRecursively(targetPath);
-
-  onProgress({
-    processed: totalFiles,
-    total: totalFiles,
-    currentFile: null,
-    level: "info",
-    message: "Halves split complete",
-  });
-
-  return {
-    h1FileCount: h1Files.length,
-    h2FileCount: h2Files.length,
-    h1SizeBytes: h1Total,
-    h2SizeBytes: h2Total,
-    movedFilesCount,
-    warnings,
-    problemFiles,
-  };
-};
-
-type TimestampSyncMode =
-  | "writeModifiedToCreated"
-  | "writeCreatedToModified"
-  | "coerceBothToLowest";
-
-/**
- * @description Synchronises filesystem and embedded EXIF date timestamps for all
- *   media files under a directory according to the chosen mode.
- * @param targetPath Directory to scan recursively.
- * @param mode Which timestamp alignment rule to apply.
- * @param exiftoolClient Shared ExifTool instance for reading and writing EXIF tags.
- * @param onProgress Progress callback for UI updates.
- * @param originalBirthtimes Optional map of relative-path → original birthtime, used when
- *   operating on a temp copy whose birthtime reflects the copy time rather than the
- *   original file's creation date.
- * @returns Counts plus any warnings and problem files.
- */
-const syncTimestampsInFolder = async (
-  targetPath: string,
-  mode: TimestampSyncMode,
-  exiftoolClient: ExifToolClient,
-  onProgress: (update: ProgressUpdate) => void,
-  originalBirthtimes?: Map<string, Date>,
-): Promise<{
-  report: { processedCount: number; successCount: number };
-  warnings: Array<string>;
-  problemFiles: Array<ProblemFile>;
-}> => {
-  const warnings: Array<string> = [];
-  const problemFiles: Array<ProblemFile> = [];
-  let processedCount = 0;
-  let successCount = 0;
-
-  const allFiles = await collectFilesRecursively(targetPath);
-  const mediaFiles = allFiles.filter(isMediaFile);
-  const total = mediaFiles.length;
-
-  onProgress({
-    processed: 0,
-    total,
-    currentFile: null,
-    level: "info",
-    message: "Starting timestamp sync…",
-  });
-
-  for (const filePath of mediaFiles) {
-    const fileName = path.basename(filePath);
-    onProgress({
-      processed: processedCount,
-      total,
-      currentFile: fileName,
-      level: "info",
-      message: `Syncing timestamps: ${fileName}`,
-    });
-
-    processedCount += 1;
-
-    let stat: Awaited<ReturnType<typeof fs.stat>>;
-    try {
-      stat = await fs.stat(filePath);
-    } catch (statError: unknown) {
-      const message = `Failed to read file info for ${fileName}: ${normalizeError(statError)}`;
-      warnings.push(message);
-      problemFiles.push({ filePath, message });
-      continue;
-    }
-
-    const { mtime, birthtime, atime } = stat;
-
-    // Use original birthtime from the source folder when available — temp copies
-    // don't preserve birthtime, so the temp file's birthtime reflects copy time.
-    const effectiveBirthtime =
-      originalBirthtimes?.get(path.relative(targetPath, filePath)) ?? birthtime;
-
-    // Guard against Linux filesystems that return epoch for birthtime.
-    if (
-      (mode === "writeCreatedToModified" || mode === "coerceBothToLowest") &&
-      effectiveBirthtime.getTime() === 0
-    ) {
-      const message = `Skipping ${fileName}: filesystem does not provide a creation date on this platform.`;
-      warnings.push(message);
-      problemFiles.push({ filePath, message });
-      continue;
-    }
-
-    const target =
-      mode === "writeModifiedToCreated"
-        ? mtime
-        : mode === "writeCreatedToModified"
-          ? effectiveBirthtime
-          : mtime.getTime() <= effectiveBirthtime.getTime()
-            ? mtime
-            : effectiveBirthtime;
-
-    try {
-      if (mode === "writeCreatedToModified") {
-        await fs.utimes(filePath, atime, target);
-      }
-
-      if (mode === "coerceBothToLowest" && target.getTime() !== mtime.getTime()) {
-        await fs.utimes(filePath, atime, target);
-      }
-
-      if (
-        mode === "writeModifiedToCreated" ||
-        (mode === "coerceBothToLowest" && target.getTime() !== effectiveBirthtime.getTime())
-      ) {
-        await exiftoolClient.write(
-          filePath,
-          // FileCreateDate is a valid exiftool tag but absent from the vendored
-          // WriteTags type definition — cast to bypass the type restriction.
-          { FileCreateDate: target } as Parameters<typeof exiftoolClient.write>[1],
-          ["-overwrite_original"],
-        );
-      }
-
-      // Update embedded EXIF date tags that exist in the file and differ from target.
-      const exifTags = await exiftoolClient.read(filePath);
-      const targetSeconds = Math.floor(target.getTime() / 1000);
-      const exifDateValue = toExifDate(target);
-      const isoDateValue = toIsoDate(target);
-      const exifWrites: Record<string, string> = {};
-
-      const queueIfDiffers = (tagName: string, rawValue: unknown): void => {
-        if (rawValue == null) {
-          return;
-        }
-        let existingSeconds: number | null = null;
-        if (
-          typeof rawValue === "object" &&
-          typeof (rawValue as { toDate?: () => Date }).toDate === "function"
-        ) {
-          const d = (rawValue as { toDate: () => Date }).toDate();
-          existingSeconds = Math.floor(d.getTime() / 1000);
-        }
-        // existingSeconds is null when the tag value is a raw string or number
-        // (exiftool-vendored fallback for unparseable dates). Write conservatively.
-        if (existingSeconds === null || existingSeconds !== targetSeconds) {
-          exifWrites[tagName] = tagName.startsWith("XMP")
-            ? isoDateValue
-            : exifDateValue;
-        }
-      };
-
-      const tags = exifTags as Record<string, unknown>;
-      queueIfDiffers("DateTimeOriginal", tags.DateTimeOriginal);
-      queueIfDiffers("CreateDate", tags.CreateDate);
-      queueIfDiffers("ModifyDate", tags.ModifyDate);
-      queueIfDiffers("MediaCreateDate", tags.MediaCreateDate);
-      queueIfDiffers("TrackCreateDate", tags.TrackCreateDate);
-      queueIfDiffers("TrackModifyDate", tags.TrackModifyDate);
-      queueIfDiffers("XMP:DateTimeOriginal", tags["XMP:DateTimeOriginal"]);
-      queueIfDiffers("XMP:CreateDate", tags["XMP:CreateDate"]);
-      queueIfDiffers("XMP:ModifyDate", tags["XMP:ModifyDate"]);
-
-      if (Object.keys(exifWrites).length > 0) {
-        await exiftoolClient.write(filePath, exifWrites, ["-overwrite_original"]);
-      }
-
-      // ExifTool's -overwrite_original updates mtime as a side effect — restore
-      // the desired mtime after all writes complete.
-      await fs.utimes(filePath, atime, target);
-
-      successCount += 1;
-    } catch (syncError: unknown) {
-      // Best-effort rollback of filesystem timestamps modified before the failure.
-      try {
-        await fs.utimes(filePath, atime, mtime);
-      } catch {
-        // Rollback is best-effort only.
-      }
-      const message = `Failed to sync timestamps for ${fileName}: ${normalizeError(syncError)}`;
-      warnings.push(message);
-      problemFiles.push({ filePath, message });
-    }
-  }
-
-  onProgress({
-    processed: total,
-    total,
-    currentFile: null,
-    level: "info",
-    message: "Timestamp sync complete",
-  });
-
-  return {
-    report: { processedCount, successCount },
-    warnings,
-    problemFiles,
-  };
-};
-
-/**
- * @description Core organisation logic that operates on a target path.
- * @param targetPath Path to reorganise.
- * @param options Organisation options.
- * @param onProgress Progress callback.
- * @returns Object with counts and warnings.
- */
-const performOrganisation = async (
-  targetPath: string,
-  options: {
-    flattenMonthsToYears: boolean;
-    flattenAllToRoot: boolean;
-    removeEmptyFolders: boolean;
-    flattenIntoHalves?: boolean;
-  },
-  onProgress: (update: ProgressUpdate) => void,
-): Promise<{
-  movedFilesCount: number;
-  removedFoldersCount: number;
-  halvesReport?: {
-    h1FileCount: number;
-    h2FileCount: number;
-    h1SizeBytes: number;
-    h2SizeBytes: number;
-  };
-  warnings: Array<string>;
-  problemFiles: Array<ProblemFile>;
-}> => {
-  const warnings: Array<string> = [];
-  const problemFiles: Array<ProblemFile> = [];
-  let movedFilesCount = 0;
-  let removedFoldersCount = 0;
-
-  const {
-    flattenMonthsToYears,
-    flattenAllToRoot,
-    removeEmptyFolders,
-    flattenIntoHalves,
-  } = options;
-
-  // Count expected moves for accurate progress reporting.
-  let totalMoves = 0;
-
-  if (flattenMonthsToYears) {
-    const rootEntries = await fs.readdir(targetPath, {
-      withFileTypes: true,
-    });
-    for (const yearEntry of rootEntries) {
-      if (!yearEntry.isDirectory() || !isYearFolder(yearEntry.name)) {
-        continue;
-      }
-      const yearPath = path.join(targetPath, yearEntry.name);
-      const monthEntries = await fs.readdir(yearPath, { withFileTypes: true });
-      for (const monthEntry of monthEntries) {
-        if (!monthEntry.isDirectory() || !isMonthFolder(monthEntry.name)) {
-          continue;
-        }
-        const monthPath = path.join(yearPath, monthEntry.name);
-        const monthFiles = await collectFilesRecursively(monthPath);
-        totalMoves += monthFiles.length;
-      }
-    }
-  }
-
-  if (flattenAllToRoot) {
-    const allFiles = await collectFilesRecursively(targetPath);
-    for (const filePath of allFiles) {
-      if (path.dirname(filePath) !== targetPath) {
-        totalMoves += 1;
-      }
-    }
-  }
-
-  let processed = 0;
-  onProgress({
-    processed: 0,
-    total: totalMoves,
-    currentFile: null,
-    level: "info",
-    message: "Starting organisation…",
-  });
-
-  const moveFile = async (srcPath: string, destDir: string): Promise<void> => {
-    const destPath = await resolveCollisionPath(
-      path.join(destDir, path.basename(srcPath)),
-    );
-    const { atime, mtime } = await fs.stat(srcPath);
-    await fs.rename(srcPath, destPath);
-    await fs.utimes(destPath, atime, mtime);
-    movedFilesCount += 1;
-  };
-
-  // Step 1 – flatten months into their parent year folder.
-  if (flattenMonthsToYears) {
-    const rootEntries = await fs.readdir(targetPath, {
-      withFileTypes: true,
-    });
-    for (const yearEntry of rootEntries) {
-      if (!yearEntry.isDirectory() || !isYearFolder(yearEntry.name)) {
-        continue;
-      }
-      const yearPath = path.join(targetPath, yearEntry.name);
-      const monthEntries = await fs.readdir(yearPath, { withFileTypes: true });
-      for (const monthEntry of monthEntries) {
-        if (!monthEntry.isDirectory() || !isMonthFolder(monthEntry.name)) {
-          continue;
-        }
-        const monthPath = path.join(yearPath, monthEntry.name);
-        const monthFiles = await collectFilesRecursively(monthPath);
-        for (const filePath of monthFiles) {
-          const fileName = path.basename(filePath);
-          onProgress({
-            processed,
-            total: totalMoves,
-            currentFile: fileName,
-            level: "info",
-            message: `Moving ${fileName} → ${yearEntry.name}/`,
-          });
-          try {
-            await moveFile(filePath, yearPath);
-            processed += 1;
-          } catch (moveError: unknown) {
-            const message = `Failed to move ${fileName}: ${normalizeError(moveError)}`;
-            warnings.push(message);
-            problemFiles.push({ filePath, message });
-            processed += 1;
-          }
-        }
-
-        // Remove the month directory if now empty.
-        try {
-          const remaining = await fs.readdir(monthPath);
-          if (remaining.length === 0) {
-            await fs.rmdir(monthPath);
-            removedFoldersCount += 1;
-          }
-        } catch {
-          // Not fatal – the folder may have non-empty sub-items.
-        }
-      }
-    }
-  }
-
-  // Step 2 – flatten all files from every subfolder into the target root.
-  if (flattenAllToRoot) {
-    const allFiles = await collectFilesRecursively(targetPath);
-    for (const filePath of allFiles) {
-      if (path.dirname(filePath) === targetPath) {
-        continue;
-      }
-      const fileName = path.basename(filePath);
-      onProgress({
-        processed,
-        total: totalMoves,
-        currentFile: fileName,
-        level: "info",
-        message: `Moving ${fileName} → root`,
-      });
-      try {
-        await moveFile(filePath, targetPath);
-        processed += 1;
-      } catch (moveError: unknown) {
-        const message = `Failed to move ${fileName}: ${normalizeError(moveError)}`;
-        warnings.push(message);
-        problemFiles.push({ filePath, message });
-        processed += 1;
-      }
-    }
-
-    // Remove now-empty subdirectory trees.
-    const rootEntries = await fs.readdir(targetPath, { withFileTypes: true });
-    for (const entry of rootEntries) {
-      if (!entry.isDirectory()) {
-        continue;
-      }
-      const subPath = path.join(targetPath, entry.name);
-      try {
-        const remaining = await collectFilesRecursively(subPath);
-        if (remaining.length === 0) {
-          await fs.rm(subPath, { recursive: true });
-          removedFoldersCount += 1;
-        }
-      } catch {
-        // Not fatal.
-      }
-    }
-  }
-
-  // Step 3 – sweep for any remaining empty directories.
-  if (removeEmptyFolders) {
-    removedFoldersCount += await removeEmptyDirsRecursively(targetPath);
-  }
-
-  // Step 4 – split all files into two size-balanced halves (H1 / H2).
-  let halvesReport:
-    | {
-        h1FileCount: number;
-        h2FileCount: number;
-        h1SizeBytes: number;
-        h2SizeBytes: number;
-      }
-    | undefined;
-
-  if (flattenIntoHalves) {
-    const halvesResult = await splitFilesIntoHalves(targetPath, onProgress);
-    movedFilesCount += halvesResult.movedFilesCount;
-    warnings.push(...halvesResult.warnings);
-    problemFiles.push(...halvesResult.problemFiles);
-    halvesReport = {
-      h1FileCount: halvesResult.h1FileCount,
-      h2FileCount: halvesResult.h2FileCount,
-      h1SizeBytes: halvesResult.h1SizeBytes,
-      h2SizeBytes: halvesResult.h2SizeBytes,
-    };
-  } else {
-    onProgress({
-      processed: totalMoves,
-      total: totalMoves,
-      currentFile: null,
-      level: "info",
-      message: "Organisation complete",
-    });
-  }
-
-  return {
-    movedFilesCount,
-    removedFoldersCount,
-    ...(halvesReport !== undefined ? { halvesReport } : {}),
-    warnings,
-    problemFiles,
-  };
-};
-
-/**
- * @description Moves all media files in a folder into YYYY/MM sub-folders based
- *   on each file's modification date. Files already in the correct folder are skipped.
- * @param targetPath Directory to reorganise recursively.
- * @param removeEmptyFolders Whether to sweep and remove empty directories after moving files.
- * @param onProgress Progress callback for UI updates.
- * @returns Counts plus any warnings and problem files.
- */
-const arrangeFilesIntoYearMonth = async (
-  targetPath: string,
-  removeEmptyFolders: boolean,
-  onProgress: (update: ProgressUpdate) => void,
-): Promise<{
-  movedFilesCount: number;
-  removedFoldersCount: number;
-  warnings: Array<string>;
-  problemFiles: Array<ProblemFile>;
-}> => {
-  const warnings: Array<string> = [];
-  const problemFiles: Array<ProblemFile> = [];
-  let movedFilesCount = 0;
-  let removedFoldersCount = 0;
-
-  const allFiles = await collectFilesRecursively(targetPath);
-  const mediaFiles = allFiles.filter(isMediaFile);
-  const total = mediaFiles.length;
-
-  onProgress({
-    processed: 0,
-    total,
-    currentFile: null,
-    level: "info",
-    message: "Scanning files for year/month arrangement…",
-  });
-
-  let processed = 0;
-  for (const filePath of mediaFiles) {
-    const fileName = path.basename(filePath);
-    onProgress({
-      processed,
-      total,
-      currentFile: fileName,
-      level: "info",
-      message: `Arranging ${fileName}`,
-    });
-
-    try {
-      const stat = await fs.stat(filePath);
-      const date = stat.mtime;
-      const year = String(date.getFullYear());
-      const month = String(date.getMonth() + 1).padStart(2, "0");
-      const destDir = path.join(targetPath, year, month);
-
-      if (path.dirname(filePath) === destDir) {
-        processed += 1;
-        continue;
-      }
-
-      await fs.mkdir(destDir, { recursive: true });
-      const destPath = await resolveCollisionPath(path.join(destDir, fileName));
-      const { atime, mtime } = stat;
-      await fs.rename(filePath, destPath);
-      await fs.utimes(destPath, atime, mtime);
-      movedFilesCount += 1;
-    } catch (err: unknown) {
-      const message = `Failed to arrange ${fileName}: ${normalizeError(err)}`;
-      warnings.push(message);
-      problemFiles.push({ filePath, message });
-    }
-    processed += 1;
-  }
-
-  if (removeEmptyFolders) {
-    removedFoldersCount += await removeEmptyDirsRecursively(targetPath);
-  }
-
-  onProgress({
-    processed: total,
-    total,
-    currentFile: null,
-    level: "info",
-    message: "Year/month arrangement complete",
-  });
-
-  return { movedFilesCount, removedFoldersCount, warnings, problemFiles };
-};
-
-/**
- * @description Reorganises a previously-output folder by flattening YYYY/MM or YYYY structures.
- * @param request Post-process request payload.
- * @param onProgress Progress callback for UI updates.
- * @returns Post-process summary with counts, warnings, and duration.
- */
-export const postProcessFolder = async (
-  request: PostProcessRequest,
-  onProgress: (update: ProgressUpdate) => void,
-): Promise<PostProcessSummary> => {
-  const startedAt = Date.now();
-
-  const targetStats = await fs.stat(request.targetPath).catch(() => null);
-  if (!targetStats || !targetStats.isDirectory()) {
-    throw new Error(
-      "Incorrect folder selected. Please choose a valid directory.",
-    );
-  }
-
-  const useTemp = request.options.createTempFolderForReview ?? false;
-  const workPath = useTemp
-    ? await createTempFolder(request.targetPath)
-    : request.targetPath;
-  const workFolderName = path.basename(workPath);
-
-  try {
-    // Copy contents to temp folder if using temp mode
-    if (useTemp && workPath !== request.targetPath) {
-      // Copy structure and files to temp folder
-      const entries = await fs.readdir(request.targetPath, {
-        withFileTypes: true,
-      });
-      for (const entry of entries) {
-        if (entry.name === workFolderName) {
-          continue;
-        }
-
-        const source = path.join(request.targetPath, entry.name);
-        const destination = path.join(workPath, entry.name);
-        if (entry.isDirectory()) {
-          await fs.cp(source, destination, {
-            recursive: true,
-            preserveTimestamps: true,
-          });
-        } else {
-          const { atime, mtime } = await fs.stat(source);
-          await fs.copyFile(source, destination);
-          await fs.utimes(destination, atime, mtime);
-        }
-      }
-    }
-
-    const isTimestampMode =
-      Boolean(request.options.writeModifiedToCreated) ||
-      Boolean(request.options.writeCreatedToModified) ||
-      Boolean(request.options.coerceBothToLowest);
-
-    if (isTimestampMode) {
-      const mode: TimestampSyncMode = request.options.writeModifiedToCreated
-        ? "writeModifiedToCreated"
-        : request.options.writeCreatedToModified
-          ? "writeCreatedToModified"
-          : "coerceBothToLowest";
-
-      // Only collect birthtimes when the mode actually uses them — writeModifiedToCreated
-      // only needs mtime, so skip the expensive scan for that case.
-      const isBirthtimeMode =
-        mode === "writeCreatedToModified" || mode === "coerceBothToLowest";
-      const originalBirthtimes = new Map<string, Date>();
-      if (useTemp && isBirthtimeMode) {
-        const originalFiles = await collectFilesRecursively(request.targetPath);
-        for (const filePath of originalFiles.filter(isMediaFile)) {
-          if (isPathInside(filePath, workPath)) {
-            continue;
-          }
-          const stat = await fs.stat(filePath).catch(() => null);
-          if (stat) {
-            originalBirthtimes.set(
-              path.relative(request.targetPath, filePath),
-              stat.birthtime,
-            );
-          }
-        }
-      }
-
-      const exiftoolClient = new ExifTool({
-        taskTimeoutMillis: EXIFTOOL_METADATA_TIMEOUT_MS,
-      });
-
-      try {
-        const tsResult = await syncTimestampsInFolder(
-          workPath,
-          mode,
-          exiftoolClient,
-          onProgress,
-          useTemp ? originalBirthtimes : undefined,
-        );
-        return {
-          warnings: tsResult.warnings,
-          durationMs: Date.now() - startedAt,
-          report: {
-            targetPath: request.targetPath,
-            movedFilesCount: 0,
-            removedFoldersCount: 0,
-            problemFiles: tsResult.problemFiles,
-            timestampSyncReport: tsResult.report,
-            ...(useTemp ? { tempFolderPath: workPath } : {}),
-          },
-        };
-      } finally {
-        await exiftoolClient.end(false).catch(() => {
-          return;
-        });
-      }
-    }
-
-    if (request.options.arrangeIntoYearMonth) {
-      const ymResult = await arrangeFilesIntoYearMonth(workPath, request.options.removeEmptyFolders, onProgress);
-      return {
-        warnings: ymResult.warnings,
-        durationMs: Date.now() - startedAt,
-        report: {
-          targetPath: request.targetPath,
-          movedFilesCount: ymResult.movedFilesCount,
-          removedFoldersCount: ymResult.removedFoldersCount,
-          problemFiles: ymResult.problemFiles,
-          ...(useTemp ? { tempFolderPath: workPath } : {}),
-        },
-      };
-    }
-
-    const result = await performOrganisation(
-      workPath,
-      request.options,
-      onProgress,
-    );
-
-    return {
-      warnings: result.warnings,
-      durationMs: Date.now() - startedAt,
-      report: {
-        targetPath: request.targetPath,
-        movedFilesCount: result.movedFilesCount,
-        removedFoldersCount: result.removedFoldersCount,
-        problemFiles: result.problemFiles,
-        ...(useTemp ? { tempFolderPath: workPath } : {}),
-        ...(result.halvesReport ? { halvesReport: result.halvesReport } : {}),
-      },
-    };
-  } catch (error: unknown) {
-    // Clean up temp folder if operation fails
-    if (useTemp && workPath !== request.targetPath) {
-      try {
-        await fs.rm(workPath, { recursive: true });
-      } catch {
-        // Ignore cleanup errors
-      }
-    }
-    throw error;
-  }
-};
