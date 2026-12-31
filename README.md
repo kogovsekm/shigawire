@@ -1,12 +1,14 @@
-![Google Takeout Repair Tool desktop screenshot](src/assets/app_example.png)
+![Shigawire desktop screenshot](src/assets/app_example.png)
 
-# Google Takeout Repair Tool
+# Shigawire
 
-[![GitHub release](https://img.shields.io/github/v/release/kogovsekm/google-takeout-repair-tool)](https://github.com/kogovsekm/google-takeout-repair-tool/releases)
-[![GitHub downloads](https://img.shields.io/github/downloads/kogovsekm/google-takeout-repair-tool/total.svg?label=downloads)](https://github.com/kogovsekm/google-takeout-repair-tool/releases)
+[![GitHub release](https://img.shields.io/github/v/release/kogovsekm/shigawire)](https://github.com/kogovsekm/shigawire/releases)
+[![GitHub downloads](https://img.shields.io/github/downloads/kogovsekm/shigawire/total.svg?label=downloads)](https://github.com/kogovsekm/shigawire/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Desktop utility for repairing and organizing Google Takeout photo and video exports.
+A desktop photo manager that repairs and organizes your library, built first for Google Takeout photo and video exports.
+
+The name comes from Frank Herbert's *Dune*, where shigawire is the wire that recordings are stored on. Shigawire was previously called Google Takeout Repair Tool.
 
 Built as a local desktop tool to make Google Takeout cleanup easier, faster, and less frustrating.
 
@@ -64,10 +66,11 @@ If your Takeout export has an edge case this tool does not handle yet, open an i
 
 Download the release asset that matches your operating system from the GitHub Releases page.
 
-- macOS Apple Silicon: use `Google Takeout Repair Tool-1.0.6-arm64.dmg`
-- macOS Intel: use `Google Takeout Repair Tool-1.0.6.dmg`
-- Windows 64-bit: use `Google Takeout Repair Tool Setup 1.0.6.exe`
-- Linux 64-bit: use `Google Takeout Repair Tool-1.0.6.AppImage`
+- macOS Apple Silicon: use `Shigawire-<version>-arm64.dmg`
+- macOS Intel: use `Shigawire-<version>-x64.dmg`
+- Windows 64-bit: use `Shigawire-Setup-<version>.exe`
+- Linux 64-bit: use `Shigawire-<version>-x86_64.AppImage`
+- Linux ARM64: use `Shigawire-<version>-arm64.AppImage`
 
 If you build the installers locally, open the `release` folder in the project root and choose the same file names listed above.
 
@@ -80,9 +83,9 @@ Checksums for the release artifacts are provided in `release/SHA256SUMS.txt` and
 # Installation caveats
 
 - macOS: because the app is currently distributed without Apple notarization, Gatekeeper may block the first launch. If that happens, open System Settings > Privacy & Security, scroll to the security section near the bottom, and allow the blocked app to run. Then launch it again.
-- macOS: Apple Silicon users should prefer the `-arm64.dmg` build. The plain `.dmg` build is for Intel Macs and may require Rosetta on Apple Silicon.
+- macOS: Apple Silicon users should prefer the `-arm64.dmg` build. The `-x64.dmg` build is for Intel Macs and may require Rosetta on Apple Silicon.
 - Windows: SmartScreen may warn that the app is from an unrecognized publisher because the installer is not code-signed with a trusted commercial certificate yet. If you trust the release, choose More info and then Run anyway.
-- Linux: the AppImage may not start until it has executable permission. If needed, run `chmod +x "Google Takeout Repair Tool-1.0.6.AppImage"` and launch it again.
+- Linux: the AppImage may not start until it has executable permission. If needed, run `chmod +x Shigawire-<version>-x86_64.AppImage` and launch it again.
 - Linux: some distributions need FUSE/AppImage support packages installed before AppImages will open.
 
 ## What It Does
@@ -142,6 +145,20 @@ Additional behaviours:
 - All options are locked during an active run.
 - In-place moves with collision-safe destination names.
 - Separate progress channel and dedicated organise report dialog showing moved file counts, removed folder counts, and (for halves runs) the H1/H2 file count and size breakdown.
+
+## Updates
+
+Shigawire checks GitHub for a newer release once, when it starts. If there is one, it offers the update and shows an update button next to the theme toggle. Nothing is downloaded unless you accept.
+
+- **Windows and Linux (AppImage):** the update downloads behind a blocking progress screen, installs and restarts the app.
+- **macOS:** the app is not code-signed, so the button opens the releases page and you install the new version by hand.
+- Updating is unavailable while a repair or organise run is in progress, or while a reviewed organise result is waiting to be applied.
+
+A release is only visible to installed apps if it includes the `latest*.yml` files (and `.blockmap` files) that the build writes to `release/`.
+
+## Releasing
+
+In a Claude Code session in this repository, say "prepare a new release". The steps are in [.claude/skills/prepare-release/SKILL.md](.claude/skills/prepare-release/SKILL.md): a version bump that you commit, then a local build, a draft GitHub release and publishing after your approval.
 
 ## How To Run
 

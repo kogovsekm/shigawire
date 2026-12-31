@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 import type {
+  AvailableUpdate,
   FinalizeTempOrganiseRequest,
   FinalizeTempOrganiseResult,
   PostProcessRequest,
@@ -155,6 +156,40 @@ const api = {
     return result as {
       valid: boolean;
       errors: Array<{ type: string; message: string }>;
+    };
+  },
+  /**
+   * @description Returns the newer release found on this launch, if any.
+   * @returns Available update or null.
+   */
+  checkForUpdate: async (): Promise<AvailableUpdate | null> => {
+    const update = await ipcRenderer.invoke("update:check");
+    return update as AvailableUpdate | null;
+  },
+  /**
+   * @description Installs the pending update, or opens the releases page on macOS.
+   * @returns Promise that rejects when the update cannot be installed.
+   */
+  installUpdate: async (): Promise<void> => {
+    await ipcRenderer.invoke("update:install");
+  },
+  /**
+   * @description Subscribes to update download progress.
+   * @param listener Callback invoked with a percentage from 0 to 100.
+   * @returns Cleanup function to remove listener.
+   */
+  onUpdateProgress: (listener: (percent: number) => void): (() => void) => {
+    const wrappedListener = (
+      _event: Electron.IpcRendererEvent,
+      percent: number,
+    ): void => {
+      listener(percent);
+    };
+
+    ipcRenderer.on("update:progress", wrappedListener);
+
+    return () => {
+      ipcRenderer.removeListener("update:progress", wrappedListener);
     };
   },
 };

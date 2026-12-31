@@ -61,10 +61,10 @@ const HalvesCard = ({ halvesReport, theme }: HalvesCardProps) => {
 
   return (
     <div
-      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f0f5ff]" : "border-cyan-100/10 bg-slate-900/70"}`}
+      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#b47a52]/25 bg-[#faf3ee]" : "border-orange-100/10 bg-stone-900/70"}`}
     >
       <p
-        className={`mb-3 text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#4f77a6]/75" : "text-cyan-200/60"}`}
+        className={`mb-3 text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#9b6641]/75" : "text-orange-200/60"}`}
       >
         Halves breakdown
       </p>
@@ -72,12 +72,12 @@ const HalvesCard = ({ halvesReport, theme }: HalvesCardProps) => {
         {rows.map(({ half, files, size }) => (
           <div key={half} className="flex items-center justify-between gap-4">
             <span
-              className={`font-mono text-sm font-semibold ${isLightTheme ? "text-[#2f3f56]" : "text-white"}`}
+              className={`font-mono text-sm font-semibold ${isLightTheme ? "text-[#4b3a2d]" : "text-white"}`}
             >
               {half}
             </span>
             <span
-              className={`text-sm ${isLightTheme ? "text-[#395170]" : "text-cyan-100/80"}`}
+              className={`text-sm ${isLightTheme ? "text-[#614a38]" : "text-orange-100/80"}`}
             >
               {files} {files === 1 ? "file" : "files"} &mdash; {size}
             </span>
@@ -98,34 +98,34 @@ const TimestampSyncCard = ({ timestampSyncReport, theme }: TimestampSyncCardProp
 
   return (
     <div
-      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f0f5ff]" : "border-cyan-100/10 bg-slate-900/70"}`}
+      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#b47a52]/25 bg-[#faf3ee]" : "border-orange-100/10 bg-stone-900/70"}`}
     >
       <p
-        className={`mb-3 text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#4f77a6]/75" : "text-cyan-200/60"}`}
+        className={`mb-3 text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#9b6641]/75" : "text-orange-200/60"}`}
       >
         Timestamp sync
       </p>
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-4">
           <span
-            className={`text-sm ${isLightTheme ? "text-[#395170]" : "text-cyan-100/80"}`}
+            className={`text-sm ${isLightTheme ? "text-[#614a38]" : "text-orange-100/80"}`}
           >
             Files scanned
           </span>
           <span
-            className={`font-mono text-sm font-semibold ${isLightTheme ? "text-[#2f3f56]" : "text-white"}`}
+            className={`font-mono text-sm font-semibold ${isLightTheme ? "text-[#4b3a2d]" : "text-white"}`}
           >
             {timestampSyncReport.processedCount}
           </span>
         </div>
         <div className="flex items-center justify-between gap-4">
           <span
-            className={`text-sm ${isLightTheme ? "text-[#395170]" : "text-cyan-100/80"}`}
+            className={`text-sm ${isLightTheme ? "text-[#614a38]" : "text-orange-100/80"}`}
           >
             Successful updates
           </span>
           <span
-            className={`font-mono text-sm font-semibold ${isLightTheme ? "text-[#2f3f56]" : "text-white"}`}
+            className={`font-mono text-sm font-semibold ${isLightTheme ? "text-[#4b3a2d]" : "text-white"}`}
           >
             {timestampSyncReport.successCount}
           </span>
@@ -140,15 +140,15 @@ const StatCard = ({ label, value, theme }: StatCardProps) => {
 
   return (
     <div
-      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f0f5ff]" : "border-cyan-100/10 bg-slate-900/70"}`}
+      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#b47a52]/25 bg-[#faf3ee]" : "border-orange-100/10 bg-stone-900/70"}`}
     >
       <p
-        className={`text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#4f77a6]/75" : "text-cyan-200/60"}`}
+        className={`text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#9b6641]/75" : "text-orange-200/60"}`}
       >
         {label}
       </p>
       <p
-        className={`mt-2 font-display text-3xl font-semibold ${isLightTheme ? "text-[#2f3f56]" : "text-white"}`}
+        className={`mt-2 font-display text-3xl font-semibold ${isLightTheme ? "text-[#4b3a2d]" : "text-white"}`}
       >
         {value}
       </p>
@@ -205,7 +205,7 @@ const OrganiseReportDialog = ({
               onClick={() => {
                 void handleOpenFolder();
               }}
-              className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f1f6ff] text-[#325077] hover:border-[#4e79a8]/55 hover:bg-[#e8f0ff]" : "border-cyan-300/20 bg-slate-900/70 text-cyan-50 hover:border-cyan-300/70 hover:bg-slate-800/80"}`}
+              className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition ${isLightTheme ? "border-[#b47a52]/25 bg-[#fbf4f0] text-[#6e4324] hover:border-[#9e6741]/55 hover:bg-[#f8ede6]" : "border-orange-300/20 bg-stone-900/70 text-orange-50 hover:border-orange-300/70 hover:bg-stone-800/80"}`}
             >
               {hasTempReview ? "Open review folder" : "Open organised folder"}
             </button>
@@ -217,7 +217,7 @@ const OrganiseReportDialog = ({
                   void onApplyTempReview();
                 }}
                 disabled={isApplyingTempReview}
-                className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-65 ${isLightTheme ? "border-[#7c79cf]/35 bg-[#eceeff] text-[#554f99] hover:border-[#6c68bd]/65 hover:bg-[#e2e6ff]" : "border-[#c678dd]/35 bg-[#c678dd]/10 text-[#ead8ff] hover:border-[#c678dd]/70 hover:bg-[#c678dd]/20"}`}
+                className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-65 ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-[#f07152]/35 bg-[#f07152]/10 text-[#f5dbc8] hover:border-[#f07152]/70 hover:bg-[#f07152]/20"}`}
               >
                 {isApplyingTempReview
                   ? "Applying reviewed result…"
@@ -280,12 +280,12 @@ const OrganiseReportDialog = ({
         {summary.warnings.length > 0 && (
           <div className="mt-5">
             <p
-              className={`mb-2 text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#6d67bc]" : "text-[#c678dd]/90"}`}
+              className={`mb-2 text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#ac5c17]" : "text-[#f07152]/90"}`}
             >
               Warnings
             </p>
             <div
-              className={`max-h-56 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-amber-300/25 bg-amber-50/55" : "border-amber-300/15 bg-slate-950/70"}`}
+              className={`max-h-56 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-amber-300/25 bg-amber-50/55" : "border-amber-300/15 bg-stone-950/70"}`}
             >
               {summary.warnings.map((warning) => {
                 return (
@@ -309,7 +309,7 @@ const OrganiseReportDialog = ({
               Problem files
             </p>
             <div
-              className={`max-h-56 space-y-3 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-rose-300/25 bg-rose-50/55" : "border-rose-300/15 bg-slate-950/70"}`}
+              className={`max-h-56 space-y-3 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-rose-300/25 bg-rose-50/55" : "border-rose-300/15 bg-stone-950/70"}`}
             >
               {report.problemFiles.map((item) => {
                 return (

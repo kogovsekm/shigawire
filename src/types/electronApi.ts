@@ -136,7 +136,15 @@ export type FinalizeTempOrganiseResult = {
   targetPath: string;
 };
 
+export type AvailableUpdate = {
+  version: string;
+  action: "install" | "download";
+};
+
 export type TakeoutApi = {
+  checkForUpdate: () => Promise<AvailableUpdate | null>;
+  installUpdate: () => Promise<void>;
+  onUpdateProgress: (listener: (percent: number) => void) => () => void;
   selectFolder: (
     title?: string,
     defaultPath?: string,

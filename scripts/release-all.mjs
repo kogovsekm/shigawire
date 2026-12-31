@@ -91,6 +91,25 @@ const collectReleaseArtifacts = async () => {
   return fileNames;
 };
 
+/**
+ * Installed apps learn about a release only from these files, so a build
+ * without them must fail instead of being published.
+ */
+const assertUpdateMetadata = async () => {
+  const required = [
+    "latest.yml",
+    "latest-mac.yml",
+    "latest-linux.yml",
+    "latest-linux-arm64.yml",
+  ];
+  const present = new Set(await fs.readdir(releaseDir));
+  const missing = required.filter((name) => !present.has(name));
+
+  if (missing.length > 0) {
+    throw new Error(`Missing update metadata: ${missing.join(", ")}`);
+  }
+};
+
 const writeChecksums = async () => {
   const artifacts = await collectReleaseArtifacts();
   if (artifacts.length === 0) {
@@ -135,7 +154,11 @@ const main = async () => {
     "AppImage",
     "--x64",
     "--arm64",
+    "--publish",
+    "never",
   ]);
+
+  await assertUpdateMetadata();
 
   console.log("Generating SHA256SUMS.txt");
   await writeChecksums();

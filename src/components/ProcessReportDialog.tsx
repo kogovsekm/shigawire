@@ -134,15 +134,15 @@ const StatCard = ({ label, value, theme }: StatCardProps) => {
 
   return (
     <div
-      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f0f5ff]" : "border-cyan-100/10 bg-slate-900/70"}`}
+      className={`rounded-2xl border px-4 py-4 ${isLightTheme ? "border-[#b47a52]/25 bg-[#faf3ee]" : "border-orange-100/10 bg-stone-900/70"}`}
     >
       <p
-        className={`text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#4f77a6]/75" : "text-cyan-200/60"}`}
+        className={`text-xs uppercase tracking-[0.22em] ${isLightTheme ? "text-[#9b6641]/75" : "text-orange-200/60"}`}
       >
         {label}
       </p>
       <p
-        className={`mt-2 font-display text-3xl font-semibold ${isLightTheme ? "text-[#2f3f56]" : "text-white"}`}
+        className={`mt-2 font-display text-3xl font-semibold ${isLightTheme ? "text-[#4b3a2d]" : "text-white"}`}
       >
         {value}
       </p>
@@ -161,7 +161,7 @@ const FileList = ({ items, emptyMessage, theme }: FileListProps) => {
 
   return items.length > 0 ? (
     <div
-      className={`max-h-64 overflow-auto rounded-2xl border p-3 font-mono text-xs ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#eef4ff] text-[#3f5672]" : "border-cyan-100/10 bg-slate-950/70 text-cyan-100/85"}`}
+      className={`max-h-64 overflow-auto rounded-2xl border p-3 font-mono text-xs ${isLightTheme ? "border-[#b47a52]/25 bg-[#faf2ec] text-[#64503f]" : "border-orange-100/10 bg-stone-950/70 text-orange-100/85"}`}
     >
       {items.map((item) => {
         return (
@@ -173,7 +173,7 @@ const FileList = ({ items, emptyMessage, theme }: FileListProps) => {
     </div>
   ) : (
     <p
-      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f2f7ff] text-[#4a607c]" : "border-cyan-100/10 bg-slate-900/60 text-cyan-100/70"}`}
+      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#b47a52]/25 bg-[#fbf5f1] text-[#6e5a4a]" : "border-orange-100/10 bg-stone-900/60 text-orange-100/70"}`}
     >
       {emptyMessage}
     </p>
@@ -190,7 +190,7 @@ const ProblemList = ({ items, theme }: ProblemListProps) => {
 
   return items.length > 0 ? (
     <div
-      className={`max-h-72 space-y-3 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-rose-300/25 bg-rose-50/55" : "border-rose-300/15 bg-slate-950/70"}`}
+      className={`max-h-72 space-y-3 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-rose-300/25 bg-rose-50/55" : "border-rose-300/15 bg-stone-950/70"}`}
     >
       {items.map((item) => {
         const key = `${item.filePath}:${item.message}`;
@@ -215,7 +215,7 @@ const ProblemList = ({ items, theme }: ProblemListProps) => {
     </div>
   ) : (
     <p
-      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f2f7ff] text-[#4a607c]" : "border-cyan-100/10 bg-slate-900/60 text-cyan-100/70"}`}
+      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#b47a52]/25 bg-[#fbf5f1] text-[#6e5a4a]" : "border-orange-100/10 bg-stone-900/60 text-orange-100/70"}`}
     >
       No problem files were recorded.
     </p>
@@ -242,10 +242,10 @@ const FolderTree = ({
         return (
           <div key={node.path} style={{ paddingLeft: `${depth * 14}px` }}>
             <div
-              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${isLightTheme ? "border-[#5f8dbf]/20 bg-[#f1f6ff] text-[#3f5672]" : "border-cyan-100/10 bg-slate-900/55 text-cyan-50/85"}`}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${isLightTheme ? "border-[#b47a52]/20 bg-[#fbf4f0] text-[#64503f]" : "border-orange-100/10 bg-stone-900/55 text-orange-50/85"}`}
             >
               <span
-                className={isLightTheme ? "text-[#4f77a6]" : "text-cyan-300"}
+                className={isLightTheme ? "text-[#9b6641]" : "text-orange-300"}
               >
                 {node.kind === "directory" ? "▾" : "•"}
               </span>
@@ -266,7 +266,7 @@ const FolderTree = ({
     </div>
   ) : (
     <p
-      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f2f7ff] text-[#4a607c]" : "border-cyan-100/10 bg-slate-900/60 text-cyan-100/70"}`}
+      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#b47a52]/25 bg-[#fbf5f1] text-[#6e5a4a]" : "border-orange-100/10 bg-stone-900/60 text-orange-100/70"}`}
     >
       {emptyMessage}
     </p>
@@ -284,16 +284,16 @@ const FileOutcomeList = ({ items, theme }: FileOutcomeListProps) => {
 
   return items.length > 0 ? (
     <div
-      className={`max-h-80 space-y-3 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#eef4ff]" : "border-cyan-100/10 bg-slate-950/70"}`}
+      className={`max-h-80 space-y-3 overflow-auto rounded-2xl border p-3 ${isLightTheme ? "border-[#b47a52]/25 bg-[#faf2ec]" : "border-orange-100/10 bg-stone-950/70"}`}
     >
       {items.map((item) => {
         return (
           <div
             key={item.filePath}
-            className={`rounded-xl border p-3 ${isLightTheme ? "border-[#5f8dbf]/20 bg-[#f7faff]" : "border-cyan-100/10 bg-slate-900/55"}`}
+            className={`rounded-xl border p-3 ${isLightTheme ? "border-[#b47a52]/20 bg-[#fdf9f6]" : "border-orange-100/10 bg-stone-900/55"}`}
           >
             <p
-              className={`break-all font-mono text-xs ${isLightTheme ? "text-[#3f5672]" : "text-cyan-50/85"}`}
+              className={`break-all font-mono text-xs ${isLightTheme ? "text-[#64503f]" : "text-orange-50/85"}`}
             >
               {item.filePath}
             </p>
@@ -311,7 +311,7 @@ const FileOutcomeList = ({ items, theme }: FileOutcomeListProps) => {
               {item.sidecarMatchStrategy &&
               item.sidecarMatchStrategy !== "none" ? (
                 <span
-                  className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#dbe9ff] text-[#325077]" : "border-cyan-300/20 bg-cyan-500/10 text-cyan-200"}`}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${isLightTheme ? "border-[#b47a52]/30 bg-[#f4e5d9] text-[#6e4324]" : "border-orange-300/20 bg-orange-500/10 text-orange-200"}`}
                 >
                   {`sidecar: ${item.sidecarMatchStrategy}`}
                 </span>
@@ -319,7 +319,7 @@ const FileOutcomeList = ({ items, theme }: FileOutcomeListProps) => {
             </div>
             {item.message ? (
               <p
-                className={`mt-3 text-sm ${isLightTheme ? "text-[#4a607c]" : "text-cyan-100/70"}`}
+                className={`mt-3 text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-orange-100/70"}`}
               >
                 {item.message}
               </p>
@@ -330,7 +330,7 @@ const FileOutcomeList = ({ items, theme }: FileOutcomeListProps) => {
     </div>
   ) : (
     <p
-      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f2f7ff] text-[#4a607c]" : "border-cyan-100/10 bg-slate-900/60 text-cyan-100/70"}`}
+      className={`rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#b47a52]/25 bg-[#fbf5f1] text-[#6e5a4a]" : "border-orange-100/10 bg-stone-900/60 text-orange-100/70"}`}
     >
       No per-file outcomes were recorded.
     </p>
@@ -367,7 +367,7 @@ const ProcessReportDialog = ({
       .slice(0, 19)
       .replaceAll(":", "-");
     await window.takeoutApi.saveReport(
-      `takeout-report-${timestamp}.json`,
+      `shigawire-report-${timestamp}.json`,
       summary,
     );
   };
@@ -385,7 +385,7 @@ const ProcessReportDialog = ({
             onClick={() => {
               void handleOpenFolder();
             }}
-            className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f1f6ff] text-[#325077] hover:border-[#4e79a8]/55 hover:bg-[#e8f0ff]" : "border-cyan-300/20 bg-slate-900/70 text-cyan-50 hover:border-cyan-300/70 hover:bg-slate-800/80"}`}
+            className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition ${isLightTheme ? "border-[#b47a52]/25 bg-[#fbf4f0] text-[#6e4324] hover:border-[#9e6741]/55 hover:bg-[#f8ede6]" : "border-orange-300/20 bg-stone-900/70 text-orange-50 hover:border-orange-300/70 hover:bg-stone-800/80"}`}
           >
             Open destination folder
           </button>
@@ -394,7 +394,7 @@ const ProcessReportDialog = ({
             onClick={() => {
               void handleSaveReport();
             }}
-            className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition ${isLightTheme ? "border-[#5f8dbf]/25 bg-[#f1f6ff] text-[#325077] hover:border-[#4e79a8]/55 hover:bg-[#e8f0ff]" : "border-cyan-300/20 bg-slate-900/70 text-cyan-50 hover:border-cyan-300/70 hover:bg-slate-800/80"}`}
+            className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition ${isLightTheme ? "border-[#b47a52]/25 bg-[#fbf4f0] text-[#6e4324] hover:border-[#9e6741]/55 hover:bg-[#f8ede6]" : "border-orange-300/20 bg-stone-900/70 text-orange-50 hover:border-orange-300/70 hover:bg-stone-800/80"}`}
           >
             Save report as JSON
           </button>
@@ -536,7 +536,7 @@ const ProcessReportDialog = ({
             >
               {dsStoreCount > 0 ? (
                 <p
-                  className={`mb-3 rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#5f8dbf]/30 bg-[#eaf1ff] text-[#4a607c]" : "border-cyan-200/20 bg-cyan-500/10 text-cyan-100/85"}`}
+                  className={`mb-3 rounded-2xl border px-4 py-3 text-sm ${isLightTheme ? "border-[#b47a52]/30 bg-[#f8efe8] text-[#6e5a4a]" : "border-orange-200/20 bg-orange-500/10 text-orange-100/85"}`}
                 >
                   Found {dsStoreCount} macOS metadata
                   {dsStoreCount === 1 ? " file" : " files"} (.DS_Store). These
