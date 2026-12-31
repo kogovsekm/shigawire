@@ -21,6 +21,7 @@ import type { LucideIcon } from "lucide-react";
 import OrganiseReportDialog from "./components/OrganiseReportDialog";
 import ProcessReportDialog from "./components/ProcessReportDialog";
 import { Accordion, AccordionItem } from "./components/ui/Accordion";
+import { UpdateCenter } from "./components/UpdateCenter";
 import type {
   PostProcessOptions,
   PostProcessSummary,
@@ -1317,6 +1318,23 @@ const App = () => {
       : 0;
   const orgCanReset = !isOrgProcessing && orgCompletedSummary !== null;
 
+  /**
+   * @description Explains why an update must not start yet.
+   * @returns A user-facing reason, or null when nothing is in progress.
+   */
+  const getUpdateBlockedReason = (): string | null => {
+    if (activeJob === "repair") {
+      return "A repair run is in progress.";
+    }
+    if (activeJob === "organise") {
+      return "An organise run is in progress.";
+    }
+    if (orgCompletedSummary?.report.tempFolderPath) {
+      return "A reviewed organise result is waiting to be applied.";
+    }
+    return null;
+  };
+
   const handleThemeToggle = (): void => {
     setTheme((current) => {
       const next = current === "dark" ? "light" : "dark";
@@ -1501,6 +1519,10 @@ const App = () => {
                 Repair and organise your photo library, entirely on your own
                 computer.
               </p>
+              <UpdateCenter
+                theme={theme}
+                blockedReason={getUpdateBlockedReason()}
+              />
               <button
                 type="button"
                 onClick={handleThemeToggle}

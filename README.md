@@ -146,6 +146,16 @@ Additional behaviours:
 - In-place moves with collision-safe destination names.
 - Separate progress channel and dedicated organise report dialog showing moved file counts, removed folder counts, and (for halves runs) the H1/H2 file count and size breakdown.
 
+## Updates
+
+Shigawire checks GitHub for a newer release once, when it starts. If there is one, it offers the update and shows an update button next to the theme toggle. Nothing is downloaded unless you accept.
+
+- **Windows and Linux (AppImage):** the update downloads behind a blocking progress screen, installs and restarts the app.
+- **macOS:** the app is not code-signed, so the button opens the releases page and you install the new version by hand.
+- Updating is unavailable while a repair or organise run is in progress, or while a reviewed organise result is waiting to be applied.
+
+A release is only visible to installed apps if it includes the `latest*.yml` files (and `.blockmap` files) that the build writes to `release/`.
+
 ## How To Run
 
 ### Prerequisites

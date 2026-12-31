@@ -226,6 +226,45 @@
   animation: rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Draws the logo's wire frame over and over while an update installs. */
+.update-wire {
+  stroke-dasharray: 1;
+  animation: update-wire 2.4s ease-in-out infinite;
+}
+
+@keyframes update-wire {
+  from {
+    stroke-dashoffset: 1;
+  }
+  60% {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .update-wire {
+    animation-duration: 12s;
+  }
+}
+
+.update-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+}
+
+.update-progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.update-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #c49f61, #e29259, #f07152);
+  transition: inline-size 0.3s;
+}
+
 @keyframes accordion-down {
   from {
     height: 0;
