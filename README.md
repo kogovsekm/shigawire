@@ -156,6 +156,10 @@ Shigawire checks GitHub for a newer release once, when it starts. If there is on
 
 A release is only visible to installed apps if it includes the `latest*.yml` files (and `.blockmap` files) that the build writes to `release/`.
 
+## Releasing
+
+In a Claude Code session in this repository, say "prepare a new release". The steps are in [.claude/skills/prepare-release/SKILL.md](.claude/skills/prepare-release/SKILL.md): a version bump that you commit, then a local build, a draft GitHub release and publishing after your approval.
+
 ## How To Run
 
 ### Prerequisites
