@@ -145,6 +145,11 @@
     "tar": "8.2.3",
     "electron-updater": {
       "semver": "7.8.6"
+    },
+    "minimatch@^9.0.0": "11.0.31",
+    "minimatch@^10.0.0": "11.0.31",
+    "app-builder-lib": {
+      "semver@^7.0.0": "7.8.6"
     }
   }
 }
