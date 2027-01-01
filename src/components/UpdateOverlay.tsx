@@ -30,7 +30,7 @@ export const UpdateOverlay = ({
         event.preventDefault();
       }}
       aria-labelledby="update-overlay-title"
-      className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 outline-hidden ${isLightTheme ? "bg-[#f7ede3] text-[#4b3a2d]" : "bg-[#171310] text-[#e4dcd5]"}`}
+      className={`fixed inset-0 m-0 h-full max-h-none w-full max-w-none border-0 outline-hidden ${isLightTheme ? "bg-[#f7ede3] text-[#4b3a2d]" : "bg-[#0e1019] text-[#d5d9e4]"}`}
     >
       <div className="flex h-full flex-col items-center justify-center gap-5 px-6 text-center">
         <svg viewBox="0 0 640 640" className="h-40 w-40" aria-hidden="true">
@@ -59,7 +59,7 @@ export const UpdateOverlay = ({
           max={100}
           value={percent}
           aria-label="Download progress"
-          className={`update-progress h-2 w-full max-w-sm rounded-full ${isLightTheme ? "bg-[#e6d5c6]" : "bg-[#322922]"}`}
+          className={`update-progress h-2 w-full max-w-sm rounded-full ${isLightTheme ? "bg-[#e6d5c6]" : "bg-[#1f2235]"}`}
         />
         <p className="text-sm opacity-80">
           {percent}% — Shigawire restarts by itself. Please keep it open.

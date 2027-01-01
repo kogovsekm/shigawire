@@ -44,6 +44,13 @@ type ConfirmationDialogState = {
 
 const THEME_STORAGE_KEY = "shigawire-theme";
 const PROCESS_ABORTED_MESSAGE = "Processing aborted by user.";
+const IDLE_PROGRESS: ProgressUpdate = {
+  processed: 0,
+  total: 0,
+  currentFile: null,
+  level: "info",
+  message: "",
+};
 
 
 
@@ -83,13 +90,7 @@ const App = () => {
       : "Electron bridge is unavailable. Start the desktop app with npm run dev.",
   );
   const [logs, setLogs] = useState<Array<LogEntry>>([]);
-  const [progress, setProgress] = useState<ProgressUpdate>({
-    processed: 0,
-    total: 0,
-    currentFile: null,
-    level: "info",
-    message: "",
-  });
+  const [progress, setProgress] = useState<ProgressUpdate>(IDLE_PROGRESS);
 
   const [options, setOptions] = useState<ProcessOptions>({
     ignoreZeroCoordinates: true,
@@ -389,6 +390,7 @@ const App = () => {
 
       setCompletedSummary(null);
       setIsReportOpen(false);
+      setProgress(IDLE_PROGRESS);
       setSelectedInputFolder(picked);
       setLastInputFolder(picked);
       setLogs((current) => {
@@ -460,6 +462,7 @@ const App = () => {
 
       setCompletedSummary(null);
       setIsReportOpen(false);
+      setProgress(IDLE_PROGRESS);
       setSelectedOutputFolder(picked);
       setLastOutputFolder(picked);
       setLogs((current) => {
@@ -573,13 +576,7 @@ const App = () => {
     setIsReportOpen(false);
     setCompletedSummary(null);
     setStatusText("Starting processing...");
-    setProgress({
-      processed: 0,
-      total: 0,
-      currentFile: null,
-      level: "info",
-      message: "",
-    });
+    setProgress(IDLE_PROGRESS);
     setLogs([
       {
         id: crypto.randomUUID(),
@@ -735,13 +732,7 @@ const App = () => {
     setCompletedSummary(null);
     setIsReportOpen(false);
     setWarningText(null);
-    setProgress({
-      processed: 0,
-      total: 0,
-      currentFile: null,
-      level: "info",
-      message: "",
-    });
+    setProgress(IDLE_PROGRESS);
     setLogs([]);
   };
 
@@ -788,11 +779,11 @@ const App = () => {
       <div className="relative mx-auto flex min-h-screen w-full max-w-6xl items-start px-4 py-6 sm:px-8">
         <section className="glass-panel w-full animate-rise rounded-3xl border p-4 sm:p-6">
           <header
-            className={`mb-5 flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between ${isLightTheme ? "border-[#a4704d]/28" : "border-[#e29259]/20"}`}
+            className={`mb-5 flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end sm:justify-between ${isLightTheme ? "border-[#a4704d]/28" : "border-brand-mid/20"}`}
           >
             <div>
               <p
-                className={`font-body text-xs uppercase tracking-[0.25em] ${isLightTheme ? "text-[#9a5929]" : "text-[#e29259]/80"}`}
+                className={`font-body text-xs uppercase tracking-[0.25em] ${isLightTheme ? "text-[#9a5929]" : "text-brand-mid/80"}`}
               >
                 Photo manager
                 <span className="ml-2 normal-case tracking-normal opacity-50">
@@ -801,7 +792,7 @@ const App = () => {
               </p>
               <div className="flex items-center gap-2">
                 <h1
-                  className={`font-display text-3xl font-semibold sm:text-4xl ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
+                  className={`font-display text-3xl font-semibold sm:text-4xl ${isLightTheme ? "text-[#7a5a1d]" : "text-brand-highlight"}`}
                 >
                   Shigawire
                 </h1>
@@ -813,7 +804,7 @@ const App = () => {
                     onClick={() => {
                       setIsInfoOpen((v) => !v);
                     }}
-                    className={`mt-1 rounded-full p-1 transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "text-[#916f2b]/80 hover:bg-[#8b6a2b]/14 hover:text-[#7a5a1d] focus-visible:ring-[#a77f2e]/40" : "text-[#e5c07b]/70 hover:bg-[#e5c07b]/10 hover:text-[#e5c07b] focus-visible:ring-[#e5c07b]/50"}`}
+                    className={`mt-1 rounded-full p-1 transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "text-[#916f2b]/80 hover:bg-[#8b6a2b]/14 hover:text-[#7a5a1d] focus-visible:ring-[#a77f2e]/40" : "text-brand-highlight/70 hover:bg-brand-highlight/10 hover:text-brand-highlight focus-visible:ring-brand-highlight/50"}`}
                   >
                     <Info size={18} strokeWidth={2} />
                   </button>
@@ -826,15 +817,15 @@ const App = () => {
                         }}
                       />
                       <div
-                        className={`absolute left-0 top-full z-50 mt-2 w-80 rounded-2xl border p-4 shadow-xl backdrop-blur-md sm:w-96 ${isLightTheme ? "[--help-box:#f7ede3] [--help-text:#5a4a3d] [--help-strong:#33291f] [--help-orange:#9a5929] [--help-coral:#a83f26] [--help-sand:#7f5b1f] [--help-gold:#7a5a1d] [--help-green:#3f6f3b] border-[#9b7b37]/25 bg-[#fdfaf8]/96" : "[--help-box:#322922b3] [--help-text:#d7cec7d9] [--help-strong:#e4dcd5] [--help-orange:#e29259] [--help-coral:#f07152] [--help-sand:#c49f61] [--help-gold:#e5c07b] [--help-green:#98c379] border-[#e5c07b]/25 bg-[#291e16]/95"}`}
+                        className={`absolute left-0 top-full z-50 mt-2 w-80 rounded-2xl border p-4 shadow-xl backdrop-blur-md sm:w-96 ${isLightTheme ? "[--help-box:#f7ede3] [--help-text:#5a4a3d] [--help-strong:#33291f] [--help-orange:#9a5929] [--help-coral:#a83f26] [--help-sand:#7f5b1f] [--help-gold:#7a5a1d] [--help-green:#3f6f3b] border-[#9b7b37]/25 bg-[#fdfaf8]/96" : "[--help-box:#1f2235b3] [--help-text:#c4cadad9] [--help-strong:#d5d9e4] [--help-orange:var(--color-brand-mid)] [--help-coral:var(--color-brand-end)] [--help-sand:var(--color-brand-start)] [--help-gold:var(--color-brand-highlight)] [--help-green:#98c379] border-brand-highlight/25 bg-[#171928]/95"}`}
                       >
                         <p
-                          className={`mb-3 font-display text-sm font-semibold uppercase tracking-widest ${isLightTheme ? "text-[#8f6d28]" : "text-[#e5c07b]/80"}`}
+                          className={`mb-3 font-display text-sm font-semibold uppercase tracking-widest ${isLightTheme ? "text-[#8f6d28]" : "text-brand-highlight/80"}`}
                         >
                           Getting started
                         </p>
 
-                        <div className="mb-3 rounded-xl border border-[#e29259]/20 bg-(--help-box) p-3">
+                        <div className="mb-3 rounded-xl border border-brand-mid/20 bg-(--help-box) p-3">
                           <p className="mb-1.5 font-body text-xs font-semibold uppercase tracking-wider text-(--help-orange)">
                             1 — Prepare your Takeout data
                           </p>
@@ -874,7 +865,7 @@ const App = () => {
                           </ul>
                         </div>
 
-                        <div className="rounded-xl border border-[#f07152]/20 bg-(--help-box) p-3">
+                        <div className="rounded-xl border border-brand-end/20 bg-(--help-box) p-3">
                           <p className="mb-1.5 font-body text-xs font-semibold uppercase tracking-wider text-(--help-coral)">
                             2 — Using the app
                           </p>
@@ -933,7 +924,7 @@ const App = () => {
                           onClick={() => {
                             setIsInfoOpen(false);
                           }}
-                          className={`mt-3 w-full rounded-xl border py-1.5 font-body text-xs transition ${isLightTheme ? "border-[#b27244]/35 text-[#955d35] hover:border-[#955d35]/55 hover:text-[#7f4f2c]" : "border-[#c49f61]/20 text-[#c49f61]/70 hover:border-[#c49f61]/40 hover:text-[#c49f61]"}`}
+                          className={`mt-3 w-full rounded-xl border py-1.5 font-body text-xs transition ${isLightTheme ? "border-[#b27244]/35 text-[#955d35] hover:border-[#955d35]/55 hover:text-[#7f4f2c]" : "border-brand-start/20 text-brand-start/70 hover:border-brand-start/40 hover:text-brand-start"}`}
                         >
                           Close
                         </button>
@@ -945,7 +936,7 @@ const App = () => {
             </div>
             <div className="flex items-start gap-3 sm:items-end">
               <p
-                className={`max-w-sm font-body text-sm ${isLightTheme ? "text-[#6b5849]" : "text-[#d7cec7]/80"}`}
+                className={`max-w-sm font-body text-sm ${isLightTheme ? "text-[#6b5849]" : "text-[#c4cada]/80"}`}
               >
                 Repair and organise your photo library, entirely on your own
                 computer.
@@ -967,7 +958,7 @@ const App = () => {
                     ? "Switch to light theme"
                     : "Switch to dark theme"
                 }
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "border-[#a87049]/35 bg-[#fcf7f3]/90 text-[#905f3e] hover:border-[#8a5733] hover:bg-[#faf2ec] focus-visible:ring-[#9b6641]/45" : "border-[#e29259]/35 bg-[#312820]/88 text-[#e0d5cc] hover:border-[#c49f61]/70 hover:bg-[#3d3128] focus-visible:ring-[#c49f61]/45"}`}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "border-[#a87049]/35 bg-[#fcf7f3]/90 text-[#905f3e] hover:border-[#8a5733] hover:bg-[#faf2ec] focus-visible:ring-[#9b6641]/45" : "border-brand-mid/35 bg-[#1e2133]/88 text-[#cdd1df] hover:border-brand-start/70 hover:bg-[#252940] focus-visible:ring-brand-start/45"}`}
               >
                 {theme === "dark" ? (
                   <Sun className="h-5 w-5" aria-hidden="true" />
@@ -980,7 +971,7 @@ const App = () => {
 
           {/* ── Tab bar ──────────────────────────────────────────────────── */}
           <div
-            className={`mt-4 flex rounded-2xl border p-1 ${isLightTheme ? "border-[#b47a52]/30 bg-[#faf3ee]" : "border-[#e29259]/20 bg-[#2b231d]/70"}`}
+            className={`mt-4 flex rounded-2xl border p-1 ${isLightTheme ? "border-[#b47a52]/30 bg-[#faf3ee]" : "border-brand-mid/20 bg-[#1b1d2d]/70"}`}
           >
             <button
               type="button"
@@ -991,11 +982,11 @@ const App = () => {
                 activeTab === "organise"
                   ? isLightTheme
                     ? "border border-[#b47a52]/25 bg-white text-[#4b3a2d] shadow-xs"
-                    : "border border-[#e29259]/25 bg-[#392f27] text-white shadow-xs"
+                    : "border border-brand-mid/25 bg-[#24273c] text-white shadow-xs"
                   : isLightTheme
                     ? "text-[#6e5a4a] hover:text-[#4b3a2d]"
-                    : "text-[#b9b0a9]/75 hover:text-[#e4dcd5]"
-              } focus-visible:ring-[#c49f61]/45`}
+                    : "text-[#a0a8c2]/75 hover:text-[#d5d9e4]"
+              } focus-visible:ring-brand-start/45`}
             >
               <Layers2 className="h-4 w-4" aria-hidden="true" />
               Organise
@@ -1009,11 +1000,11 @@ const App = () => {
                 activeTab === "repair"
                   ? isLightTheme
                     ? "border border-[#b47a52]/25 bg-white text-[#4b3a2d] shadow-xs"
-                    : "border border-[#e29259]/25 bg-[#392f27] text-white shadow-xs"
+                    : "border border-brand-mid/25 bg-[#24273c] text-white shadow-xs"
                   : isLightTheme
                     ? "text-[#6e5a4a] hover:text-[#4b3a2d]"
-                    : "text-[#b9b0a9]/75 hover:text-[#e4dcd5]"
-              } focus-visible:ring-[#c49f61]/45`}
+                    : "text-[#a0a8c2]/75 hover:text-[#d5d9e4]"
+              } focus-visible:ring-brand-start/45`}
             >
               <Wrench className="h-4 w-4" aria-hidden="true" />
               Google Takeout Manager
@@ -1031,16 +1022,16 @@ const App = () => {
                       void handleInputFolderSelect();
                     }}
                     disabled={isProcessing}
-                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-[#e29259]/25 bg-[#392f27]/70 hover:border-[#f07152]/65 hover:bg-[#43372d]/85"}`}
+                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-brand-mid/25 bg-[#24273c]/70 hover:border-brand-end/65 hover:bg-[#292d47]/85"}`}
                   >
                     <p
-                      className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
+                      className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-brand-highlight"}`}
                     >
                       <FolderOpen className="h-5 w-5" aria-hidden="true" />
                       Select Source Folder
                     </p>
                     <p
-                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#b9b0a9]/85"}`}
+                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#a0a8c2]/85"}`}
                     >
                       {selectedInputFolder
                         ? selectedInputFolder
@@ -1054,16 +1045,16 @@ const App = () => {
                       void handleOutputFolderSelect();
                     }}
                     disabled={isProcessing}
-                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-[#e29259]/25 bg-[#392f27]/70 hover:border-[#f07152]/65 hover:bg-[#43372d]/85"}`}
+                    className={`group w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-brand-mid/25 bg-[#24273c]/70 hover:border-brand-end/65 hover:bg-[#292d47]/85"}`}
                   >
                     <p
-                      className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
+                      className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-brand-highlight"}`}
                     >
                       <FolderOpen className="h-5 w-5" aria-hidden="true" />
                       Select Output Folder
                     </p>
                     <p
-                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#b9b0a9]/85"}`}
+                      className={`mt-1 truncate font-body text-sm ${isLightTheme ? "text-[#6e5a4a]" : "text-[#a0a8c2]/85"}`}
                     >
                       {selectedOutputFolder
                         ? selectedOutputFolder
@@ -1073,10 +1064,10 @@ const App = () => {
                 </div>
 
                 <aside
-                  className={`rounded-2xl border p-3 ${isLightTheme ? "border-[#c16c28]/35 bg-[#fcf8f5]/92" : "border-[#f07152]/35 bg-[#322922]/70"}`}
+                  className={`rounded-2xl border p-3 ${isLightTheme ? "border-[#c16c28]/35 bg-[#fcf8f5]/92" : "border-brand-end/35 bg-[#1f2235]/70"}`}
                 >
                   <p
-                    className={`mb-2 px-1 font-body text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#ac5c17]" : "text-[#f07152]/90"}`}
+                    className={`mb-2 px-1 font-body text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#ac5c17]" : "text-brand-end/90"}`}
                   >
                     Repair actions
                   </p>
@@ -1100,7 +1091,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-brand-start)_22%,transparent)] transition peer-checked:border-brand-start/90 peer-checked:bg-linear-to-br peer-checked:from-brand-start peer-checked:via-brand-mid peer-checked:to-brand-end peer-checked:text-brand-ink peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-brand-mid/45 bg-[#1a1c2c]/85 peer-focus-visible:ring-brand-end/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1119,7 +1110,7 @@ const App = () => {
                           </span>
                           <div className="relative ml-0.5 inline-flex items-center gap-2">
                             <span
-                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
+                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#d5d9e4]"}`}
                             >
                               Ignore 0,0 geolocation values
                             </span>
@@ -1129,7 +1120,7 @@ const App = () => {
                                 aria-hidden="true"
                               />
                               <span
-                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/geo-zero-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
+                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/geo-zero-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-brand-mid/30 bg-[#1b1e2e]/95 text-[#c8cddc]"}`}
                               >
                                 Google Takeout often stores missing locations as
                                 0,0. When this option is on, these placeholder
@@ -1153,7 +1144,7 @@ const App = () => {
                             disabled={isProcessing}
                           />
                           <span
-                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_rgba(196,159,97,0.22)] transition peer-checked:border-[#c49f61]/90 peer-checked:bg-linear-to-br peer-checked:from-[#c49f61] peer-checked:via-[#e29259] peer-checked:to-[#f07152] peer-checked:text-[#251e18] peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-[#e29259]/45 bg-[#2a221c]/85 peer-focus-visible:ring-[#f07152]/60"}`}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border text-transparent shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--color-brand-start)_22%,transparent)] transition peer-checked:border-brand-start/90 peer-checked:bg-linear-to-br peer-checked:from-brand-start peer-checked:via-brand-mid peer-checked:to-brand-end peer-checked:text-brand-ink peer-focus-visible:ring-2 ${isLightTheme ? "border-[#ae754d]/45 bg-[#fcf6f3] peer-focus-visible:ring-[#c9722e]/45" : "border-brand-mid/45 bg-[#1a1c2c]/85 peer-focus-visible:ring-brand-end/60"}`}
                           >
                             <svg
                               className="h-4 w-4"
@@ -1172,7 +1163,7 @@ const App = () => {
                           </span>
                           <div className="relative ml-0.5 inline-flex items-center gap-2">
                             <span
-                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
+                              className={`font-body text-lg ${isLightTheme ? "text-[#4b3a2d]" : "text-[#d5d9e4]"}`}
                             >
                               Match .json to edited and copied files
                             </span>
@@ -1182,7 +1173,7 @@ const App = () => {
                                 aria-hidden="true"
                               />
                               <span
-                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/variant-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-[#e29259]/30 bg-[#2d241c]/95 text-[#ded0c6]"}`}
+                                className={`pointer-events-none absolute left-full top-1/2 z-30 ml-2 w-72 -translate-y-1/2 rounded-xl border p-3 text-left font-body text-xs leading-relaxed opacity-0 shadow-lg transition group-hover/variant-help:opacity-100 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8] text-[#614a38]" : "border-brand-mid/30 bg-[#1b1e2e]/95 text-[#c8cddc]"}`}
                               >
                                 When enabled, if a sidecar JSON (JSON file
                                 provided by Google Takeout) is matched for an
@@ -1238,7 +1229,7 @@ const App = () => {
                       !selectedInputFolder ||
                       !selectedOutputFolder
                     }
-                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-4 py-3 font-display text-xl font-semibold text-[#251e18] transition hover:from-[#ddba81] hover:via-[#f3aa78] hover:to-[#fe977e] disabled:cursor-not-allowed disabled:text-[#9f958d] ${isLightTheme ? "disabled:from-[#d3cbc5] disabled:via-[#d3cbc5] disabled:to-[#d3cbc5]" : "disabled:from-[#6a6058] disabled:via-[#6a6058] disabled:to-[#6a6058] disabled:text-[#d3cac3]"} ${isReadyToStartStatus && !isProcessing ? "ready-start-glow" : ""}`}
+                    className={`inline-flex h-full items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end px-4 py-3 font-display text-xl font-semibold text-brand-ink transition hover:from-brand-start-hover hover:via-brand-mid-hover hover:to-brand-end-hover disabled:cursor-not-allowed disabled:text-[#9f958d] ${isLightTheme ? "disabled:from-[#d3cbc5] disabled:via-[#d3cbc5] disabled:to-[#d3cbc5]" : "disabled:from-[#6a6058] disabled:via-[#6a6058] disabled:to-[#6a6058] disabled:text-[#c0c5d6]"} ${isReadyToStartStatus && !isProcessing ? "ready-start-glow" : ""}`}
                   >
                     {isProcessing ? (
                       <LoaderCircle
@@ -1274,15 +1265,15 @@ const App = () => {
                 </div>
 
                 <div
-                  className={`rounded-2xl border px-4 py-3 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90" : "border-[#e29259]/30 bg-[#322922]/75"}`}
+                  className={`rounded-2xl border px-4 py-3 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90" : "border-brand-mid/30 bg-[#1f2235]/75"}`}
                 >
                   <p
-                    className={`font-body text-sm ${isLightTheme ? "text-[#9a5927]" : "text-[#e29259]/85"}`}
+                    className={`font-body text-sm ${isLightTheme ? "text-[#9a5927]" : "text-brand-mid/85"}`}
                   >
                     Status
                   </p>
                   <p
-                    className={`truncate font-body text-base ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
+                    className={`truncate font-body text-base ${isLightTheme ? "text-[#4b3a2d]" : "text-[#d5d9e4]"}`}
                   >
                     {statusText}
                   </p>
@@ -1292,7 +1283,7 @@ const App = () => {
                   <button
                     type="button"
                     onClick={handleResetQueue}
-                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-[#f07152]/35 bg-[#f07152]/10 text-[#f5dbc8] hover:border-[#f07152]/70 hover:bg-[#f07152]/20"}`}
+                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-brand-end/35 bg-brand-end/10 text-brand-highlight hover:border-brand-end/70 hover:bg-brand-end/20"}`}
                   >
                     <RotateCcw className="h-5 w-5" aria-hidden="true" />
                     Start new process queue
@@ -1305,7 +1296,7 @@ const App = () => {
                     onClick={() => {
                       setIsReportOpen(true);
                     }}
-                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5] hover:border-[#f07152]/60 hover:bg-[#42362c]/85"}`}
+                    className={`inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-brand-mid/30 bg-[#1f2235]/75 text-[#d5d9e4] hover:border-brand-end/60 hover:bg-[#292d45]/85"}`}
                   >
                     <FileText className="h-5 w-5" aria-hidden="true" />
                     View report
@@ -1381,7 +1372,7 @@ const App = () => {
               onInteractOutside={(event) => {
                 event.preventDefault();
               }}
-              className={`fixed left-1/2 top-1/2 z-70 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border shadow-[0_24px_100px_-24px_rgba(222,125,48,0.45)] ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdfaf8]" : "border-orange-300/20 bg-stone-950"}`}
+              className={`fixed left-1/2 top-1/2 z-70 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-3xl border shadow-[0_24px_100px_-24px_var(--dialog-glow)] ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdfaf8]" : "border-orange-300/20 bg-stone-950"}`}
             >
               <div
                 className={`border-b px-6 py-5 ${isLightTheme ? "border-[#b47a52]/20" : "border-orange-100/10"}`}
@@ -1403,7 +1394,7 @@ const App = () => {
                   onClick={() => {
                     resolveConfirmation(false);
                   }}
-                  className={`rounded-2xl border px-4 py-2 font-display text-base font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5] hover:border-[#f07152]/60 hover:bg-[#42362c]/85"}`}
+                  className={`rounded-2xl border px-4 py-2 font-display text-base font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58 hover:bg-[#f9f1eb]" : "border-brand-mid/30 bg-[#1f2235]/75 text-[#d5d9e4] hover:border-brand-end/60 hover:bg-[#292d45]/85"}`}
                 >
                   {confirmationDialog.cancelLabel}
                 </button>
@@ -1412,7 +1403,7 @@ const App = () => {
                   onClick={() => {
                     resolveConfirmation(true);
                   }}
-                  className="rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-4 py-2 font-display text-base font-semibold text-[#251e18] transition hover:from-[#ddba81] hover:via-[#f3aa78] hover:to-[#fe977e]"
+                  className="rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end px-4 py-2 font-display text-base font-semibold text-brand-ink transition hover:from-brand-start-hover hover:via-brand-mid-hover hover:to-brand-end-hover"
                 >
                   {confirmationDialog.confirmLabel}
                 </button>

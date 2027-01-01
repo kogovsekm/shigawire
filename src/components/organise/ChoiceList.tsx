@@ -41,7 +41,7 @@ export const ChoiceList = <T extends string>({
   return (
     <fieldset className="grid gap-3">
       <legend
-        className={`mb-3 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
+        className={`mb-3 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-brand-highlight"}`}
       >
         {legend}
       </legend>
@@ -53,7 +53,7 @@ export const ChoiceList = <T extends string>({
           <input
             type="radio"
             name={name}
-            className="h-5 w-5 shrink-0 accent-[#e29259]"
+            className="h-5 w-5 shrink-0 accent-brand-mid"
             checked={choice.value === value}
             disabled={choice.isDisabled}
             onChange={() => {
@@ -61,7 +61,7 @@ export const ChoiceList = <T extends string>({
             }}
           />
           <span
-            className={`font-body ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
+            className={`font-body ${isLightTheme ? "text-[#4b3a2d]" : "text-[#d5d9e4]"}`}
           >
             <span className="block text-lg">{choice.label}</span>
             {choice.hint ? (

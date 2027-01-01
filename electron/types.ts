@@ -95,7 +95,8 @@ export type DateStep =
   | "keep"
   | "modifiedToCreated"
   | "createdToModified"
-  | "earliest";
+  | "earliest"
+  | "taken";
 
 export type ArrangeStep =
   | "keep"
@@ -116,12 +117,20 @@ export type OrganiseRecipe = {
   arrange: ArrangeStep;
   split: SplitStep;
   removeEmptyFolders: boolean;
+  /** Names photos and videos after their date. */
+  renameByDate?: boolean;
+  /** Puts videos and screenshots under folders of their own. */
+  separateTypes?: boolean;
+  /** Moves all but one of each set of identical files aside. */
+  moveDuplicates?: boolean;
   reviewCopy: boolean;
 };
 
 export type OrganiseRequest = {
   targetPath: string;
   recipe: OrganiseRecipe;
+  /** Empty folder that receives the organised copy, leaving the original untouched. */
+  outputPath?: string;
 };
 
 export type ResultFolder = {
@@ -142,6 +151,11 @@ export type OrganisePreview = {
   moveCount: number;
   dateCount: number;
   emptyFolderCount: number;
+  /** Files that lack the date the chosen step needs. */
+  undatedCount: number;
+  duplicateCount: number;
+  /** Unapplied review copies in the folder, which are left alone. */
+  reviewCopyCount: number;
   corrections: Array<SplitCorrection>;
 };
 
@@ -151,6 +165,8 @@ export type PostProcessReport = {
   removedFoldersCount: number;
   problemFiles: Array<ProblemFile>;
   tempFolderPath?: string;
+  /** Set when the result was saved to a new folder. */
+  outputPath?: string;
   resultFolders?: Array<ResultFolder>;
   timestampSyncReport?: TimestampSyncReport;
 };

@@ -148,7 +148,7 @@ const createWindow = (): void => {
     height: defaultHeight,
     minWidth: 920,
     minHeight: 700,
-    backgroundColor: "#171310",
+    backgroundColor: "#0e1019",
     title: "Shigawire",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -204,7 +204,7 @@ app.whenReady().then(() => {
       const response = await dialog.showOpenDialog(mainWindow, {
         title: titleStr,
         ...(defaultPathStr ? { defaultPath: defaultPathStr } : {}),
-        properties: ["openDirectory"],
+        properties: ["openDirectory", "createDirectory"],
       });
 
       if (response.canceled || response.filePaths.length === 0) {

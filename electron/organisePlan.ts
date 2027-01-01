@@ -22,6 +22,12 @@ export type ScannedFile = {
   modifiedMs: number;
   createdMs: number;
   isMedia: boolean;
+  /** Links stay where they are. */
+  isLink?: boolean;
+  /** Capture time from the metadata, read only when a step needs it. */
+  takenMs?: number;
+  /** Set only for files that could have an exact copy. */
+  contentHash?: string;
 };
 
 export type OrganisePlan = {
@@ -43,6 +49,7 @@ const DATE_STEPS: ReadonlyArray<DateStep> = [
   "modifiedToCreated",
   "createdToModified",
   "earliest",
+  "taken",
 ];
 const ARRANGE_STEPS: ReadonlyArray<ArrangeStep> = [
   "keep",
@@ -53,6 +60,12 @@ const ARRANGE_STEPS: ReadonlyArray<ArrangeStep> = [
 ];
 const MONTH_FOLDER_PATH = /^(\d{4})\/\d{2}\//;
 const PADDED_FROM = 10;
+const VIDEOS_FOLDER = "Videos";
+const SCREENSHOTS_FOLDER = "Screenshots";
+const DUPLICATES_FOLDER = "Duplicates";
+const VIDEO_NAME = /\.(mp4|mov|m4v|avi|mkv|3gp)$/i;
+/* Screen recordings are videos, so only still captures are matched here. */
+const SCREENSHOT_NAME = /screen[ _-]?shot/i;
 
 /**
  * @description Narrows an unknown value to a plain object.
@@ -110,7 +123,7 @@ export const parseOrganiseRequest = (
     return null;
   }
 
-  const { targetPath, recipe } = value;
+  const { targetPath, recipe, outputPath } = value;
   if (typeof targetPath !== "string" || targetPath.trim().length === 0) {
     return null;
   }
@@ -118,13 +131,22 @@ export const parseOrganiseRequest = (
   const dates = DATE_STEPS.find((step) => step === recipe.dates);
   const arrange = ARRANGE_STEPS.find((step) => step === recipe.arrange);
   const split = parseSplit(recipe.split);
-  const { removeEmptyFolders, reviewCopy } = recipe;
+  const {
+    removeEmptyFolders,
+    reviewCopy,
+    renameByDate = false,
+    separateTypes = false,
+    moveDuplicates = false,
+  } = recipe;
   if (
     !dates ||
     !arrange ||
     !split ||
     typeof removeEmptyFolders !== "boolean" ||
-    typeof reviewCopy !== "boolean"
+    typeof reviewCopy !== "boolean" ||
+    typeof renameByDate !== "boolean" ||
+    typeof separateTypes !== "boolean" ||
+    typeof moveDuplicates !== "boolean"
   ) {
     return null;
   }
@@ -135,10 +157,32 @@ export const parseOrganiseRequest = (
     return null;
   }
 
-  return {
+  const request: OrganiseRequest = {
     targetPath,
-    recipe: { dates, arrange, split, removeEmptyFolders, reviewCopy },
+    recipe: {
+      dates,
+      arrange,
+      split,
+      removeEmptyFolders,
+      reviewCopy,
+      renameByDate,
+      separateTypes,
+      moveDuplicates,
+    },
   };
+  if (outputPath === undefined) {
+    return request;
+  }
+  /* A new folder and a review copy are alternative destinations. */
+  if (
+    typeof outputPath !== "string" ||
+    outputPath.trim().length === 0 ||
+    reviewCopy
+  ) {
+    return null;
+  }
+
+  return { ...request, outputPath };
 };
 
 /**
@@ -146,7 +190,7 @@ export const parseOrganiseRequest = (
  * @param params Inputs.
  * @param params.file Scanned file.
  * @param params.dates Chosen date step.
- * @returns The target time, or null when the step needs a creation date the file lacks.
+ * @returns The target time, or null when the step needs a date the file lacks.
  */
 const getTargetDate = ({
   file,
@@ -155,6 +199,9 @@ const getTargetDate = ({
   file: ScannedFile;
   dates: Exclude<DateStep, "keep">;
 }): number | null => {
+  if (dates === "taken") {
+    return file.takenMs ?? null;
+  }
   if (dates === "modifiedToCreated") {
     return file.modifiedMs;
   }
@@ -205,6 +252,134 @@ const getArrangedPath = ({
     return `${year}/${name}`;
   }
   return `${year}/${String(date.getMonth() + 1).padStart(2, "0")}/${name}`;
+};
+
+/**
+ * @description Builds a file name stem from a date, in this computer's time zone.
+ * @param dateMs Date of the file.
+ * @returns For example "2024-03-15_14-22-05".
+ */
+const toDateName = (dateMs: number): string => {
+  const date = new Date(dateMs);
+  const pad = (value: number): string => String(value).padStart(2, "0");
+  const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  const time = `${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`;
+  return `${day}_${time}`;
+};
+
+/**
+ * @description Names media after their dates, numbering those that would clash.
+ * @param placed Files with their arranged paths.
+ * @param media Original paths of the photos and videos.
+ * @param otherPaths Paths of files that are not planned but do occupy their names.
+ * @returns The files with their new paths.
+ */
+const applyDateNames = (
+  placed: Array<PlacedFile>,
+  media: Set<string>,
+  otherPaths: Array<string>,
+): Array<PlacedFile> => {
+  /* macOS and Windows ignore case in names. */
+  const taken = new Set(
+    [
+      ...otherPaths,
+      ...placed.filter((file) => !media.has(file.from)).map((file) => file.to),
+    ].map((name) => name.toLowerCase()),
+  );
+
+  /* A fixed order keeps the numbers the same when a folder is organised again. */
+  return placed
+    .toSorted((left, right) =>
+      Number(left.from > right.from) - Number(left.from < right.from),
+    )
+    .map((file) => {
+      if (!media.has(file.from)) {
+        return file;
+      }
+      const stem = path.posix.join(getFolder(file.to), toDateName(file.dateMs));
+      const extension = path.posix.extname(file.to);
+      let to = `${stem}${extension}`;
+      for (let number = 2; taken.has(to.toLowerCase()); number += 1) {
+        to = `${stem}_${number}${extension}`;
+      }
+      taken.add(to.toLowerCase());
+      return { ...file, to };
+    });
+};
+
+/**
+ * @description Tells whether a path is under a folder, ignoring case as macOS and Windows do.
+ * @param relativePath Relative file path.
+ * @param folder Top-level folder name.
+ * @returns True when the path is inside it.
+ */
+const isUnder = (relativePath: string, folder: string): boolean => {
+  return relativePath.toLowerCase().startsWith(`${folder.toLowerCase()}/`);
+};
+
+/**
+ * @description Names the type folder a path is in.
+ * @param relativePath Relative file path.
+ * @returns The folder as spelled in the path, or an empty string outside type folders.
+ */
+const getTypeRoot = (relativePath: string): string => {
+  const isTyped =
+    isUnder(relativePath, VIDEOS_FOLDER) ||
+    isUnder(relativePath, SCREENSHOTS_FOLDER);
+  return isTyped ? relativePath.slice(0, relativePath.indexOf("/")) : "";
+};
+
+/**
+ * @description Puts a video or screenshot under its type's folder, once.
+ * @param from Original path, whose name tells screenshots apart.
+ * @param to Arranged path.
+ * @returns The path, prefixed when the file belongs to a type folder.
+ */
+const getTypedPath = (from: string, to: string): string => {
+  let folder: string | null = null;
+  if (VIDEO_NAME.test(from)) {
+    folder = VIDEOS_FOLDER;
+  } else if (
+    /* Renaming by date removes the telling name, so the folder counts too. */
+    isUnder(from, SCREENSHOTS_FOLDER) ||
+    SCREENSHOT_NAME.test(path.posix.basename(from))
+  ) {
+    folder = SCREENSHOTS_FOLDER;
+  }
+  if (!folder || isUnder(to, folder)) {
+    return to;
+  }
+  return path.posix.join(folder, to);
+};
+
+/**
+ * @description Picks the extra copies among identical files, keeping one of each.
+ * @param files Files that may be moved, none of them already set aside.
+ * @returns Original paths of the extra copies.
+ */
+const findDuplicates = (files: Array<ScannedFile>): Set<string> => {
+  const groups = Map.groupBy(
+    files.filter((file) => file.contentHash),
+    (file) => file.contentHash,
+  );
+  const extras = new Set<string>();
+
+  for (const group of groups.values()) {
+    /* The least nested, shortest path is the likeliest original. */
+    const [, ...rest] = group
+      .map((file) => file.relativePath)
+      .toSorted(
+        (left, right) =>
+          left.split("/").length - right.split("/").length ||
+          left.length - right.length ||
+          Number(left > right) - Number(left < right),
+      );
+    for (const extra of rest) {
+      extras.add(extra);
+    }
+  }
+
+  return extras;
 };
 
 /**
@@ -367,17 +542,22 @@ const divideGroup = (
  * @param placed Files with their arranged paths.
  * @param split Chosen split, other than none.
  * @param untouched Paths of files that stay where they are and are not counted.
+ * @param keepsTypes Whether pooling must leave videos and screenshots in their folders.
  * @returns The new paths and every corrected number.
  */
 const applySplit = (
   placed: Array<PlacedFile>,
   split: Exclude<SplitStep, { kind: "none" }>,
   untouched: Array<string>,
+  keepsTypes: boolean,
 ): { files: Array<PlacedFile>; corrections: Array<SplitCorrection> } => {
   const isTogether = split.scope === "together";
-  const groups = Map.groupBy(placed, (file) =>
-    isTogether ? "" : getFolder(file.to),
-  );
+  const groups = Map.groupBy(placed, (file) => {
+    if (!isTogether) {
+      return getFolder(file.to);
+    }
+    return keepsTypes ? getTypeRoot(file.to) : "";
+  });
   const corrections: Array<SplitCorrection> = [];
   const files: Array<PlacedFile> = [];
   /* Pooling moves every file, so only per folder splits can run into existing names. */
@@ -456,26 +636,50 @@ export const summariseFolders = (
  * @param input.files Every scanned file, system files excluded.
  * @param input.recipe Chosen steps.
  * @param input.emptyFolderCount Folders that are empty before anything moves.
+ * @param input.reviewCopyCount Unapplied review copies that were left out.
  * @returns Date changes, moves, preview figures and skipped files.
  */
 export const buildOrganisePlan = ({
   files,
   recipe,
   emptyFolderCount,
+  reviewCopyCount = 0,
 }: {
   files: Array<ScannedFile>;
   recipe: OrganiseRecipe;
   emptyFolderCount: number;
+  reviewCopyCount?: number;
 }): OrganisePlan => {
-  const { dates, arrange, split } = recipe;
+  const { dates, arrange, split, renameByDate, separateTypes, moveDuplicates } =
+    recipe;
   const dateChanges: OrganisePlan["dateChanges"] = [];
   const skipped: Array<ProblemFile> = [];
   /* JSON files belong to Google Takeout Manager and are never touched here. */
-  const organisable = files.filter(
-    (file) => !file.relativePath.toLowerCase().endsWith(".json"),
-  );
+  const isJson = (file: ScannedFile): boolean =>
+    file.relativePath.toLowerCase().endsWith(".json");
+  const organisable = files.filter((file) => !isJson(file) && !file.isLink);
 
-  const arranged = organisable.map((file): PlacedFile => {
+  /* Files already set aside stay put, so organising again does not pull them back. */
+  const isSetAside = (file: ScannedFile): boolean =>
+    Boolean(moveDuplicates) &&
+    isUnder(file.relativePath, DUPLICATES_FOLDER);
+  const candidates = organisable.filter((file) => !isSetAside(file));
+  const extras = moveDuplicates
+    ? findDuplicates(candidates)
+    : new Set<string>();
+  const kept = candidates.filter((file) => !extras.has(file.relativePath));
+  const aside = organisable
+    .filter((file) => isSetAside(file) || extras.has(file.relativePath))
+    .map((file): PlacedFile => ({
+      from: file.relativePath,
+      to: isSetAside(file)
+        ? file.relativePath
+        : path.posix.join(DUPLICATES_FOLDER, file.relativePath),
+      size: file.size,
+      dateMs: file.modifiedMs,
+    }));
+
+  const arranged = kept.map((file): PlacedFile => {
     let dateMs = file.modifiedMs;
     if (dates !== "keep" && file.isMedia) {
       const targetMs = getTargetDate({ file, dates });
@@ -483,32 +687,51 @@ export const buildOrganisePlan = ({
         const name = path.posix.basename(file.relativePath);
         skipped.push({
           filePath: file.relativePath,
-          message: `Skipping ${name}: filesystem does not provide a creation date on this platform.`,
+          message:
+            dates === "taken"
+              ? `${name} has no date taken in its metadata, so its file date is used.`
+              : `Skipping ${name}: filesystem does not provide a creation date on this platform.`,
         });
       } else {
         dateChanges.push({ relativePath: file.relativePath, targetMs });
         dateMs = targetMs;
       }
     }
+    const to = getArrangedPath({ file, arrange, dateMs });
     return {
       from: file.relativePath,
-      to: getArrangedPath({ file, arrange, dateMs }),
+      to:
+        separateTypes && file.isMedia
+          ? getTypedPath(file.relativePath, to)
+          : to,
       size: file.size,
       dateMs,
     };
   });
 
+  const untouchedPaths = files
+    .filter((file) => isJson(file) || file.isLink)
+    .map((file) => file.relativePath);
+  /* Names that the split and rename steps must leave alone. */
+  const reservedPaths = [...untouchedPaths, ...aside.map((file) => file.to)];
+  const named = renameByDate
+    ? applyDateNames(
+        arranged,
+        new Set(
+          kept
+            .filter((file) => file.isMedia)
+            .map((file) => file.relativePath),
+        ),
+        reservedPaths,
+      )
+    : arranged;
+
   const result =
     split.kind === "none"
-      ? { files: arranged, corrections: [] }
-      : applySplit(
-          arranged,
-          split,
-          files
-            .map((file) => file.relativePath)
-            .filter((name) => name.toLowerCase().endsWith(".json")),
-        );
-  const moves = result.files
+      ? { files: named, corrections: [] }
+      : applySplit(named, split, reservedPaths, Boolean(separateTypes));
+  const planned = [...result.files, ...aside];
+  const moves = planned
     .filter((file) => file.from !== file.to)
     .map(({ from, to }) => ({ from, to }));
 
@@ -517,11 +740,14 @@ export const buildOrganisePlan = ({
     moves,
     skipped,
     preview: {
-      folders: summariseFolders(result.files),
-      jsonCount: files.length - organisable.length,
+      folders: summariseFolders(planned),
+      jsonCount: files.filter(isJson).length,
       moveCount: moves.length,
       dateCount: dateChanges.length,
       emptyFolderCount,
+      undatedCount: skipped.length,
+      duplicateCount: extras.size,
+      reviewCopyCount,
       corrections: result.corrections,
     },
   };

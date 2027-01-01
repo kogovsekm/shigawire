@@ -107,23 +107,31 @@ This app has two tabs:
 
 ## Organise Tab Features
 
-Five steps. Each one can be left at its default, which changes nothing.
+Five steps. Each one can be left at its default, which changes nothing. The choices can be saved as a named preset on the review step; picking it later fills in the steps and, with a folder selected, goes straight to review. The folder and destination are not saved.
 
 1. **Folder.** A warning appears if it holds `.json` files.
-2. **Dates:** leave as is, copy modified to created, copy created to modified, or use the earlier of the two.
-3. **Arrange:** keep folders, by year and month, by year, merge month folders into their year, or move everything into the selected folder.
+2. **Dates:** leave as is, copy modified to created, copy created to modified, use the earlier of the two, or use the date taken from the photo or video metadata (file contents are not changed; files without one keep their file date). On Linux only the modified date can be set this way.
+3. **Arrange:** keep folders, by year and month, by year, merge month folders into their year, or move everything into the selected folder. Photos and videos can also be renamed by date (`2024-03-15_14-22-05.jpg`). Videos and screenshots (recognised by file name) can go into `Videos` and `Screenshots` folders, and all but one of each set of byte-for-byte identical photos or videos can be moved to `Duplicates`. Nothing is deleted.
 4. **Split:** into a number of folders (balanced by size or by file count), or at most a number of files per folder. It applies inside each folder, or to everything together when folders are not arranged by date. Result folders are `Part 1`, `Part 2` and so on. A number larger than the file count is reduced to fit.
-5. **Review and run:** a preview, then "Remove empty folders" and "Review a temporary copy first" (both on by default).
+5. **Review and run:** a preview, "Remove empty folders" (on by default), and where the result should go:
+   - **Check a copy first** (default): organise a temporary copy, then apply it to the folder.
+   - **Save to a new folder:** organise a copy in an empty folder you choose. The original is not changed.
+   - **Change this folder directly:** no extra space needed.
 
 Behaviour:
 
 - `.json` files are never counted, moved or changed. Run Google Takeout Manager on a raw export first.
-- System files such as `.DS_Store` are not counted or moved.
+- The date options change only file dates. Photo and video contents, including the date taken in their metadata, are never rewritten.
+- Symlinks stay where they are, and are repointed when the file they refer to moves.
+- A review copy you did not apply (a `-temp-…` folder) is left out of later runs. Delete it when you no longer need it.
+- System files such as `.DS_Store` are not counted or moved. macOS `._` companion files are left to follow their file.
 - Same-named files are renamed, never overwritten.
 - Applying a reviewed copy replaces the folder's contents. The originals move to the system Trash once every reviewed file is in place, and are put back if that fails. If the Trash is unavailable, they stay in a "… originals" folder inside the selected folder.
 - Applying is refused if files were added or changed after the copy was made, or if the app was restarted since. Organise the folder again.
 - Nothing is moved into a folder that is a link (symlink), so files stay inside the folder you picked.
-- Without a temporary copy there is no undo.
+- Changing the folder directly has no undo.
+- Both kinds of copy check for free disk space first and confirm every file arrived with the right size.
+- A new folder must be empty and outside the folder being organised. If a run fails, nothing in it is deleted.
 
 ## Google Takeout Manager Features
 
