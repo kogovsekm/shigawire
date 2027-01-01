@@ -10,7 +10,7 @@ A desktop photo manager that tidies your photo and video library, and repairs Go
   <img src="src/assets/app_example.png" alt="Shigawire in the dark theme, on the Arrange step of the Organise tab" width="800">
 </p>
 
-The name comes from Frank Herbert's _Dune_, where shigawire is the wire that recordings are stored on. Shigawire was previously called Google Takeout Repair Tool.
+The name comes from Frank Herbert's _Dune_, where shigawire is the wire that recordings are stored on.
 
 ## What it does
 
@@ -134,7 +134,7 @@ src/components/organise/   the Organise wizard
 
 ### Releasing
 
-In a Claude Code session in this repository, say "prepare a new release". The steps are in [.claude/skills/prepare-release/SKILL.md](.claude/skills/prepare-release/SKILL.md).
+The release steps are in [.claude/skills/prepare-release/SKILL.md](.claude/skills/prepare-release/SKILL.md). Follow them by hand, or, if you use Claude Code, run them as the `prepare-release` skill.
 
 A release is visible to installed apps only if it includes the `latest*.yml` and `.blockmap` files that the build writes to `release/`.
 
