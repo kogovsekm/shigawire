@@ -51,15 +51,15 @@ export const AccordionItem = ({
   return (
     <AccordionPrimitive.Item
       value={value}
-      className={`overflow-visible rounded-2xl border ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdf9f6]/92" : "border-[#e29259]/25 bg-[#261e18]/75"}`}
+      className={`overflow-visible rounded-2xl border ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdf9f6]/92" : "border-brand-mid/25 bg-[#171927]/75"}`}
     >
       <AccordionPrimitive.Header>
         <AccordionPrimitive.Trigger
-          className={`group flex w-full items-center justify-between px-4 py-3 text-left font-display text-lg transition ${isLightTheme ? "text-[#4b3a2d] hover:bg-[#f9f1eb]" : "text-[#e4dcd5] hover:bg-[#322922]/75"}`}
+          className={`group flex w-full items-center justify-between px-4 py-3 text-left font-display text-lg transition ${isLightTheme ? "text-[#4b3a2d] hover:bg-[#f9f1eb]" : "text-[#d5d9e4] hover:bg-[#1f2235]/75"}`}
         >
           <span>{title}</span>
           <span
-            className={`transition group-data-[state=open]:rotate-180 ${isLightTheme ? "text-[#ac5c17]" : "text-[#f07152]"}`}
+            className={`transition group-data-[state=open]:rotate-180 ${isLightTheme ? "text-[#ac5c17]" : "text-brand-end"}`}
           >
             <svg
               width="18"
@@ -81,7 +81,7 @@ export const AccordionItem = ({
       </AccordionPrimitive.Header>
       <AccordionPrimitive.Content className="accordion-content">
         <div
-          className={`border-t px-4 py-4 text-sm ${isLightTheme ? "border-[#b47a52]/25 text-[#665243]" : "border-[#e29259]/25 text-[#d7cec7]/90"}`}
+          className={`border-t px-4 py-4 text-sm ${isLightTheme ? "border-[#b47a52]/25 text-[#665243]" : "border-brand-mid/25 text-[#c4cada]/90"}`}
         >
           {children}
         </div>

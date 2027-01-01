@@ -19,6 +19,26 @@ const mediaExtensions = new Set([
   ".3gp",
 ]);
 
+/**
+ * @description Tells macOS "._" companion files apart. On drives such as exFAT they hold a
+ * file's extra attributes and follow it by themselves, so handling them separately fails.
+ * @param name Entry name.
+ * @returns True for a companion file.
+ */
+export const isCompanionFile = (name: string): boolean => {
+  return name.startsWith("._");
+};
+
+/**
+ * @description Recognises a review copy's folder, which is not part of the photo library.
+ * Only meaningful for folders directly inside the selected folder.
+ * @param name Folder name.
+ * @returns True for a name that review copies are given.
+ */
+export const isReviewFolder = (name: string): boolean => {
+  return /^-temp-[a-z0-9]{1,6}$/.test(name);
+};
+
 export const ignoredOutputMetadataEntries = new Set([
   ".DS_Store",
   ".directory",

@@ -1,12 +1,14 @@
 /**
- * Review copies: makes a temporary copy to organise, and applies it. Replaced
- * originals go to the system Trash; nothing is deleted here.
+ * Copies: makes a verified copy of a folder to organise, and applies a review copy.
+ * Replaced originals go to the system Trash; nothing is deleted here.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
 
 import {
   ignoredOutputMetadataEntries,
+  isCompanionFile,
+  isReviewFolder,
   isTaken,
   normalizeError,
   resolveCollisionPath,
@@ -37,6 +39,8 @@ const listMovableEntries = async (
     .filter(
       (entry) =>
         entry.name !== excludedName &&
+        !isCompanionFile(entry.name) &&
+        !(entry.isDirectory() && isReviewFolder(entry.name)) &&
         !(entry.isDirectory() && ignoredOutputMetadataEntries.has(entry.name)),
     )
     .map((entry) => entry.name);
@@ -72,6 +76,8 @@ const snapshotFolder = async (
       const isKeptInPlace = !entry.isDirectory() || relativeDir === "";
       if (
         (isSystemEntry && isKeptInPlace) ||
+        isCompanionFile(entry.name) ||
+        (entry.isDirectory() && relativeDir === "" && isReviewFolder(entry.name)) ||
         relativePath === excludedName
       ) {
         continue;
@@ -92,6 +98,66 @@ const snapshotFolder = async (
 };
 
 /**
+ * @description Copies a folder's contents and checks that every file arrived whole.
+ * @param params Inputs.
+ * @param params.sourcePath Folder to copy.
+ * @param params.destinationPath Existing folder to copy into.
+ * @param params.excludedName Top-level source entry to leave out.
+ * @returns What the source held just before copying.
+ * @throws When a file cannot be copied or arrives with a different size.
+ */
+export const copyContents = async ({
+  sourcePath,
+  destinationPath,
+  excludedName = "",
+}: {
+  sourcePath: string;
+  destinationPath: string;
+  excludedName?: string;
+}): Promise<Snapshot> => {
+  /* Taken first, so a change made during the copy is noticed too. */
+  const snapshot = await snapshotFolder(sourcePath, excludedName);
+
+  for (const name of await listMovableEntries(sourcePath, excludedName)) {
+    const source = path.join(sourcePath, name);
+    const destination = path.join(destinationPath, name);
+    const stats = await fs.lstat(source);
+
+    if (stats.isDirectory() || stats.isSymbolicLink()) {
+      /* A relative link would otherwise be rewritten to point at the original. */
+      await fs.cp(source, destination, {
+        recursive: true,
+        preserveTimestamps: true,
+        verbatimSymlinks: true,
+        filter: (entryPath) => !isCompanionFile(path.basename(entryPath)),
+      });
+      continue;
+    }
+
+    await fs.copyFile(source, destination);
+    await fs.utimes(destination, stats.atime, stats.mtime);
+  }
+
+  /* Some drives spell accented names differently from how they were written. */
+  const copied = new Map(
+    [...(await snapshotFolder(destinationPath, ""))].map(
+      ([filePath, signature]) => [filePath.normalize("NFC"), signature],
+    ),
+  );
+  /* Signatures are "size:modified"; only the size proves the content arrived. */
+  const incomplete = [...snapshot].find(
+    ([filePath, signature]) =>
+      copied.get(filePath.normalize("NFC"))?.split(":")[0] !==
+      signature.split(":")[0],
+  );
+  if (incomplete) {
+    throw new Error(`"${incomplete[0]}" was not copied completely.`);
+  }
+
+  return snapshot;
+};
+
+/**
  * @description Copies a folder's contents into a review folder inside it, and remembers
  * what the folder held so that later changes are not overwritten.
  * @param targetPath Folder to copy.
@@ -102,28 +168,11 @@ export const copyForReview = async (
   targetPath: string,
   tempPath: string,
 ): Promise<void> => {
-  const tempName = path.basename(tempPath);
-  /* Taken first, so a change made during the copy is noticed too. */
-  const snapshot = await snapshotFolder(targetPath, tempName);
-
-  for (const name of await listMovableEntries(targetPath, tempName)) {
-    const source = path.join(targetPath, name);
-    const destination = path.join(tempPath, name);
-    const stats = await fs.lstat(source);
-
-    if (stats.isDirectory() || stats.isSymbolicLink()) {
-      /* A relative link would otherwise be rewritten to point at the original. */
-      await fs.cp(source, destination, {
-        recursive: true,
-        preserveTimestamps: true,
-        verbatimSymlinks: true,
-      });
-      continue;
-    }
-
-    await fs.copyFile(source, destination);
-    await fs.utimes(destination, stats.atime, stats.mtime);
-  }
+  const snapshot = await copyContents({
+    sourcePath: targetPath,
+    destinationPath: tempPath,
+    excludedName: path.basename(tempPath),
+  });
 
   reviewSnapshots.set(await fs.realpath(tempPath), snapshot);
 };

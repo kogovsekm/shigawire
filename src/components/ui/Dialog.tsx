@@ -50,7 +50,7 @@ export const DialogContent = ({
         className={`fixed inset-0 z-40 backdrop-blur-xs ${isLightTheme ? "bg-[#eaded4]/55" : "bg-stone-950/75"}`}
       />
       <DialogPrimitive.Content
-        className={`fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(960px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl border shadow-[0_24px_100px_-24px_rgba(222,125,48,0.45)] ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdfaf8]" : "border-orange-300/20 bg-stone-950"}`}
+        className={`fixed left-1/2 top-1/2 z-50 flex max-h-[88vh] w-[min(960px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-3xl border shadow-[0_24px_100px_-24px_var(--dialog-glow)] ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdfaf8]" : "border-orange-300/20 bg-stone-950"}`}
       >
         <div
           className={`border-b px-6 py-5 ${isLightTheme ? "border-[#b47a52]/20" : "border-orange-100/10"}`}

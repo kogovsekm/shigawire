@@ -21,18 +21,18 @@ const darkLogVisualByLevel: Record<LogEntry["level"], LogVisual> = {
   info: {
     label: "Information",
     Icon: Info,
-    cardClassName: "border-[#c49f61]/30 bg-[#c49f61]/8",
-    chipClassName: "border-[#c49f61]/45 bg-[#c49f61]/20 text-[#f3d5a3]",
-    iconClassName: "text-[#c49f61]",
+    cardClassName: "border-brand-start/30 bg-brand-start/8",
+    chipClassName: "border-brand-start/45 bg-brand-start/20 text-brand-highlight",
+    iconClassName: "text-brand-start",
     textClassName: "text-[#98c379]",
   },
   warn: {
     label: "Warning",
     Icon: TriangleAlert,
-    cardClassName: "border-[#e5c07b]/35 bg-[#e5c07b]/8",
-    chipClassName: "border-[#e5c07b]/45 bg-[#e5c07b]/18 text-[#f3d8a7]",
-    iconClassName: "text-[#e5c07b]",
-    textClassName: "text-[#f1d59c]",
+    cardClassName: "border-brand-highlight/35 bg-brand-highlight/8",
+    chipClassName: "border-brand-highlight/45 bg-brand-highlight/18 text-brand-highlight",
+    iconClassName: "text-brand-highlight",
+    textClassName: "text-brand-highlight",
   },
   error: {
     label: "Problem",
@@ -104,16 +104,16 @@ export const RunLog = ({
     <>
       <div className="mt-4">
         <div
-          className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_rgba(226,146,89,0.14)] ${isLightTheme ? "border-[#b47a52]/35 bg-[#f9f1eb]" : "border-[#e29259]/35 bg-[#322922]/95"}`}
+          className={`relative h-4 overflow-hidden rounded-full border shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_18px_color-mix(in_srgb,var(--color-brand-mid)_14%,transparent)] ${isLightTheme ? "border-[#b47a52]/35 bg-[#f9f1eb]" : "border-brand-mid/35 bg-[#1f2235]/95"}`}
         >
           <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-[#ffffff]/5 to-transparent" />
           <div
-            className="h-full rounded-full bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] shadow-[0_0_16px_rgba(226,146,89,0.42)] transition-all duration-500 ease-out"
+            className="h-full rounded-full bg-linear-to-r from-brand-start via-brand-mid to-brand-end shadow-[0_0_16px_color-mix(in_srgb,var(--color-brand-mid)_42%,transparent)] transition-all duration-500 ease-out"
             style={{ width: `${percent}%` }}
           />
         </div>
         <p
-          className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#665243]" : "text-[#b9b0a9]/90"}`}
+          className={`mt-2 text-center font-body text-base ${isLightTheme ? "text-[#665243]" : "text-[#a0a8c2]/90"}`}
         >
           {percent}%
         </p>
@@ -128,7 +128,7 @@ export const RunLog = ({
           </p>
         ) : (
           <p
-            className={`font-body text-sm ${isLightTheme ? "text-[#776659]" : "text-[#b9b0a9]/75"}`}
+            className={`font-body text-sm ${isLightTheme ? "text-[#776659]" : "text-[#a0a8c2]/75"}`}
           >
             No warnings.
           </p>
@@ -137,12 +137,12 @@ export const RunLog = ({
 
       <div
         ref={logRef}
-        className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#b47a52]/30 bg-[#fcf8f5]/92" : "border-[#e29259]/25 bg-[#261e18]/80"}`}
+        className={`mt-3 h-56 overflow-auto rounded-2xl border p-3 font-mono text-sm ${isLightTheme ? "border-[#b47a52]/30 bg-[#fcf8f5]/92" : "border-brand-mid/25 bg-[#171927]/80"}`}
       >
         {logs.length === 0 ? (
           <div className="flex h-full items-center justify-center text-center">
             <p
-              className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#7e6a5b]" : "text-[#ac9e94]"}`}
+              className={`max-w-md font-body text-sm ${isLightTheme ? "text-[#7e6a5b]" : "text-[#8b96b5]"}`}
             >
               Activity logs will appear here.
             </p>
@@ -159,7 +159,7 @@ export const RunLog = ({
               >
                 <div className="flex items-start gap-2.5">
                   <div
-                    className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#765e4b]/15 bg-[#f9f1eb]" : "border-white/10 bg-[#2a221c]/80"}`}
+                    className={`mt-0.5 rounded-md border p-1.5 ${isLightTheme ? "border-[#765e4b]/15 bg-[#f9f1eb]" : "border-white/10 bg-[#1a1c2c]/80"}`}
                   >
                     <visuals.Icon
                       className={`${visuals.iconClassName} h-4 w-4`}

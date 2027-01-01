@@ -142,6 +142,9 @@ export const OrganiseTab = ({
       setFolder(picked);
       setLastFolder(picked);
       setJsonCount(0);
+      /* The last run's outcome belongs to the folder it ran on. */
+      setProgress(null);
+      setStatusText("Ready to organise");
       addLogs(createLog("info", `Selected folder to organise: ${picked}`));
 
       const preview = await api.previewOrganise({
@@ -293,7 +296,7 @@ export const OrganiseTab = ({
     onPendingReviewChange(false);
   };
 
-  const buttonClassName = `inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5] hover:border-[#f07152]/60"}`;
+  const buttonClassName = `inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 font-display text-lg font-semibold transition ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d] hover:border-[#ba610d]/58" : "border-brand-mid/30 bg-[#1f2235]/75 text-[#d5d9e4] hover:border-brand-end/60"}`;
 
   return (
     <>
@@ -311,15 +314,15 @@ export const OrganiseTab = ({
 
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div
-          className={`rounded-2xl border px-4 py-3 sm:col-span-2 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90" : "border-[#e29259]/30 bg-[#322922]/75"}`}
+          className={`rounded-2xl border px-4 py-3 sm:col-span-2 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90" : "border-brand-mid/30 bg-[#1f2235]/75"}`}
         >
           <p
-            className={`font-body text-sm ${isLightTheme ? "text-[#9a5927]" : "text-[#e29259]/85"}`}
+            className={`font-body text-sm ${isLightTheme ? "text-[#9a5927]" : "text-brand-mid/85"}`}
           >
             Status
           </p>
           <p
-            className={`truncate font-body text-base ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
+            className={`truncate font-body text-base ${isLightTheme ? "text-[#4b3a2d]" : "text-[#d5d9e4]"}`}
           >
             {statusText}
           </p>

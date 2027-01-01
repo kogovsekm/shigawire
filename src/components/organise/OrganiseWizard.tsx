@@ -11,9 +11,14 @@ import type {
 import { ChoiceList } from "./ChoiceList";
 import { JsonWarning } from "./JsonWarning";
 import type { Choice } from "./ChoiceList";
+import { OptionCheckbox } from "./OptionCheckbox";
 import { parsePositiveInteger } from "./format";
+import { PresetList } from "./PresetList";
+import { loadPresets, storePresets } from "./presets";
+import type { Preset, PresetSettings } from "./presets";
 import { ReviewStep } from "./ReviewStep";
-import type { PreviewState } from "./ReviewStep";
+import { SavePreset } from "./SavePreset";
+import type { Destination, PreviewState } from "./ReviewStep";
 import { SplitStep } from "./SplitStep";
 import type { SplitDraft } from "./SplitStep";
 
@@ -26,6 +31,11 @@ const DATE_CHOICES: ReadonlyArray<Choice<DateStep>> = [
   { value: "modifiedToCreated", label: "Copy modified date to created date" },
   { value: "createdToModified", label: "Copy created date to modified date" },
   { value: "earliest", label: "Use the earlier of the two for both" },
+  {
+    value: "taken",
+    label: "Use the date taken",
+    hint: "From the photo or video's own information",
+  },
 ];
 
 const ARRANGE_CHOICES: ReadonlyArray<Choice<ArrangeStep>> = [
@@ -67,12 +77,27 @@ const toSplit = (draft: SplitDraft): Split | null => {
 };
 
 /**
+ * @description Builds the recipe that a set of choices describes.
+ * @param settings Choices made in the steps.
+ * @param reviewCopy Whether to work on a temporary copy.
+ * @returns The recipe, or null while the split number is missing or invalid.
+ */
+const toRecipe = (
+  settings: PresetSettings,
+  reviewCopy: boolean,
+): OrganiseRecipe | null => {
+  const split = toSplit(settings.split);
+  return split ? { ...settings, split, reviewCopy } : null;
+};
+
+/**
  * @description Writes the chosen steps in plain words.
  * @param recipe Chosen steps.
  * @returns One line per step.
  */
 const describeRecipe = (recipe: OrganiseRecipe): Array<string> => {
-  const { dates, arrange, split } = recipe;
+  const { dates, arrange, split, renameByDate, separateTypes, moveDuplicates } =
+    recipe;
   const dateLabel = DATE_CHOICES.find((item) => item.value === dates)?.label;
   const arrangeLabel = ARRANGE_CHOICES.find(
     (item) => item.value === arrange,
@@ -86,7 +111,14 @@ const describeRecipe = (recipe: OrganiseRecipe): Array<string> => {
         ? `At most ${split.filesPerFolder} files per folder, ${where}`
         : `Into ${split.folders} folders by ${split.kind === "bySize" ? "size" : "file count"}, ${where}`;
   }
-  return [`Dates: ${dateLabel}`, `Arrange: ${arrangeLabel}`, splitLabel];
+  return [
+    `Dates: ${dateLabel}`,
+    `Arrange: ${arrangeLabel}`,
+    ...(renameByDate ? ["Rename photos and videos by date"] : []),
+    ...(separateTypes ? ["Separate videos and screenshots"] : []),
+    ...(moveDuplicates ? ["Set identical copies aside"] : []),
+    splitLabel,
+  ];
 };
 
 type OrganiseWizardProps = {
@@ -127,18 +159,40 @@ export const OrganiseWizard = ({
     maxText: "",
     scope: "perFolder",
   });
+  const [renameByDate, setRenameByDate] = useState(false);
+  const [separateTypes, setSeparateTypes] = useState(false);
+  const [moveDuplicates, setMoveDuplicates] = useState(false);
   const [removeEmptyFolders, setRemoveEmptyFolders] = useState(true);
-  const [reviewCopy, setReviewCopy] = useState(true);
+  const [destination, setDestination] = useState<Destination>("review");
+  const [outputChoice, setOutputChoice] = useState<{
+    source: string | null;
+    path: string;
+  } | null>(null);
+  const [pickerError, setPickerError] = useState<string | null>(null);
   const [previewState, setPreviewState] = useState<PreviewState>({
     status: "loading",
   });
   const previewIdRef = useRef(0);
+  const [presets, setPresets] = useState(loadPresets);
+  const [presetError, setPresetError] = useState<string | null>(null);
 
   const isLightTheme = theme === "light";
+  /* A destination picked for one folder is not carried over to another. */
+  const outputFolder =
+    outputChoice?.source === folder ? outputChoice.path : null;
   const split = toSplit(splitDraft);
-  const recipe: OrganiseRecipe | null = split
-    ? { dates, arrange, split, removeEmptyFolders, reviewCopy }
-    : null;
+  const reviewCopy = destination === "review";
+  const isNewFolder = destination === "newFolder";
+  const settings: PresetSettings = {
+    dates,
+    arrange,
+    split: splitDraft,
+    renameByDate,
+    separateTypes,
+    moveDuplicates,
+    removeEmptyFolders,
+  };
+  const recipe = toRecipe(settings, reviewCopy);
   const canPoolEverything = arrange === "keep" || arrange === "flattenAll";
   const isNextBlocked = !folder || (step === SPLIT_INDEX && !split);
   const preview =
@@ -148,13 +202,20 @@ export const OrganiseWizard = ({
     (preview.moveCount === 0 &&
       preview.dateCount === 0 &&
       !(removeEmptyFolders && preview.emptyFolderCount > 0));
+  /* A copy in a new folder is worth making even when nothing in it changes. */
+  const isStartBlocked = isNewFolder
+    ? !preview || !outputFolder
+    : changesNothing;
 
   /**
    * @description Asks the main process what the current choices would do.
+   * @param nextRecipe Steps to preview, when they are not the ones rendered yet.
    * @returns Promise that resolves once the answer is stored.
    */
-  const requestPreview = async (): Promise<void> => {
-    if (!folder || !recipe) {
+  const requestPreview = async (
+    nextRecipe: OrganiseRecipe | null = recipe,
+  ): Promise<void> => {
+    if (!folder || !nextRecipe) {
       return;
     }
 
@@ -164,7 +225,7 @@ export const OrganiseWizard = ({
     try {
       const result = await window.takeoutApi.previewOrganise({
         targetPath: folder,
-        recipe,
+        recipe: nextRecipe,
       });
       if (requestId === previewIdRef.current) {
         setPreviewState({ status: "ready", preview: result });
@@ -181,6 +242,25 @@ export const OrganiseWizard = ({
   };
 
   /**
+   * @description Opens the folder picker for the new folder.
+   * @returns Promise that resolves after the choice is stored.
+   */
+  const pickOutputFolder = async (): Promise<void> => {
+    setPickerError(null);
+    try {
+      const picked = await window.takeoutApi.selectFolder(
+        "Select an Empty Folder for the Result",
+        outputFolder ?? undefined,
+      );
+      if (picked) {
+        setOutputChoice({ source: folder, path: picked });
+      }
+    } catch {
+      setPickerError("Could not open the folder picker.");
+    }
+  };
+
+  /**
    * @description Starts the run, and re-reads the folder if it failed part way.
    * @returns Promise that resolves when the run and any refresh end.
    */
@@ -189,7 +269,11 @@ export const OrganiseWizard = ({
       return;
     }
 
-    const isFinished = await onStart({ targetPath: folder, recipe });
+    const isFinished = await onStart({
+      targetPath: folder,
+      recipe,
+      ...(isNewFolder && outputFolder ? { outputPath: outputFolder } : {}),
+    });
     if (!isFinished) {
       await requestPreview();
     }
@@ -202,10 +286,64 @@ export const OrganiseWizard = ({
    */
   const goTo = (next: number): void => {
     setHasNavigated(true);
+    setPickerError(null);
     setStep(next);
     if (next === REVIEW_INDEX) {
       void requestPreview();
     }
+  };
+
+  /**
+   * @description Fills in every step from a preset, and reviews it if a folder is chosen.
+   * @param preset Picked preset.
+   * @returns Nothing.
+   */
+  const applyPreset = (preset: Preset): void => {
+    const next = preset.settings;
+    setDates(next.dates);
+    handleArrangeChange(next.arrange);
+    setSplitDraft(next.split);
+    setRenameByDate(next.renameByDate);
+    setSeparateTypes(next.separateTypes);
+    setMoveDuplicates(next.moveDuplicates);
+    setRemoveEmptyFolders(next.removeEmptyFolders);
+    if (folder) {
+      setHasNavigated(true);
+      setStep(REVIEW_INDEX);
+      void requestPreview(toRecipe(next, reviewCopy));
+    }
+  };
+
+  /**
+   * @description Saves the current choices, replacing a preset of the same name.
+   * @param name Preset name.
+   * @returns Whether storage accepted it.
+   */
+  const savePreset = (name: string): boolean => {
+    const next = [
+      ...presets.filter((preset) => preset.name !== name),
+      { name, settings },
+    ];
+    const isStored = storePresets(next);
+    if (isStored) {
+      setPresets(next);
+    }
+    return isStored;
+  };
+
+  /**
+   * @description Removes a preset.
+   * @param name Preset name.
+   * @returns Nothing.
+   */
+  const deletePreset = (name: string): void => {
+    const next = presets.filter((preset) => preset.name !== name);
+    if (!storePresets(next)) {
+      setPresetError("Could not delete the preset.");
+      return;
+    }
+    setPresetError(null);
+    setPresets(next);
   };
 
   /**
@@ -220,8 +358,8 @@ export const OrganiseWizard = ({
     }
   };
 
-  const secondaryClassName = `rounded-2xl border px-5 py-3 font-display text-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d]" : "border-[#e29259]/30 bg-[#322922]/75 text-[#e4dcd5]"}`;
-  const primaryClassName = `inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-5 py-3 font-display text-lg font-semibold text-[#251e18] disabled:cursor-not-allowed disabled:opacity-50`;
+  const secondaryClassName = `rounded-2xl border px-5 py-3 font-display text-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/90 text-[#4b3a2d]" : "border-brand-mid/30 bg-[#1f2235]/75 text-[#d5d9e4]"}`;
+  const primaryClassName = `inline-flex items-center justify-center gap-2 rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end px-5 py-3 font-display text-lg font-semibold text-brand-ink disabled:cursor-not-allowed disabled:opacity-50`;
 
   return (
     <div className="mt-4 grid gap-4">
@@ -230,7 +368,7 @@ export const OrganiseWizard = ({
           <li
             key={name}
             aria-current={index === step ? "step" : undefined}
-            className={`rounded-full border px-3 py-1 ${index === step ? "border-[#e29259] bg-[#e29259]/20 font-semibold" : "border-[#e29259]/25 opacity-70"}`}
+            className={`rounded-full border px-3 py-1 ${index === step ? "border-brand-mid bg-brand-mid/20 font-semibold" : "border-brand-mid/25 opacity-70"}`}
           >
             {index + 1}. {name}
           </li>
@@ -249,10 +387,10 @@ export const OrganiseWizard = ({
               <button
                 type="button"
                 onClick={onPickFolder}
-                className={`w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-[#e29259]/25 bg-[#392f27]/70 hover:border-[#f07152]/65 hover:bg-[#43372d]/85"}`}
+                className={`w-full rounded-2xl border px-4 py-4 text-left transition disabled:cursor-not-allowed ${isLightTheme ? "border-[#b47a52]/35 bg-[#fdfaf8]/88 hover:border-[#ba610d]/58 hover:bg-[#faf3ee]" : "border-brand-mid/25 bg-[#24273c]/70 hover:border-brand-end/65 hover:bg-[#292d47]/85"}`}
               >
                 <span
-                  className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-[#e5c07b]"}`}
+                  className={`inline-flex items-center gap-2 font-display text-lg ${isLightTheme ? "text-[#7a5a1d]" : "text-brand-highlight"}`}
                 >
                   <FolderOpen className="h-5 w-5" aria-hidden="true" />
                   Select Folder to Organise
@@ -262,6 +400,18 @@ export const OrganiseWizard = ({
                 </span>
               </button>
               <JsonWarning count={jsonCount} isLightTheme={isLightTheme} />
+              <PresetList
+                presets={presets}
+                canRun={Boolean(folder)}
+                onApply={applyPreset}
+                onDelete={deletePreset}
+                isLightTheme={isLightTheme}
+              />
+              {presetError ? (
+                <p role="alert" className="font-body text-sm">
+                  {presetError}
+                </p>
+              ) : null}
             </>
           ) : null}
           {step === 1 ? (
@@ -280,7 +430,37 @@ export const OrganiseWizard = ({
               value={arrange}
               onChange={handleArrangeChange}
               isLightTheme={isLightTheme}
-            />
+            >
+              <div className="mt-3 grid gap-3">
+                <OptionCheckbox
+                  label="Rename photos and videos by date"
+                  hint="2024-03-15_14-22-05.jpg"
+                  isChecked={renameByDate}
+                  onToggle={() => {
+                    setRenameByDate((current) => !current);
+                  }}
+                  isLightTheme={isLightTheme}
+                />
+                <OptionCheckbox
+                  label="Separate videos and screenshots"
+                  hint="Into Videos and Screenshots folders. Screenshots are recognised by file name."
+                  isChecked={separateTypes}
+                  onToggle={() => {
+                    setSeparateTypes((current) => !current);
+                  }}
+                  isLightTheme={isLightTheme}
+                />
+                <OptionCheckbox
+                  label="Set identical copies aside"
+                  hint="Keeps one and moves the rest to Duplicates. Nothing is deleted."
+                  isChecked={moveDuplicates}
+                  onToggle={() => {
+                    setMoveDuplicates((current) => !current);
+                  }}
+                  isLightTheme={isLightTheme}
+                />
+              </div>
+            </ChoiceList>
           ) : null}
           {step === SPLIT_INDEX ? (
             <SplitStep
@@ -298,17 +478,32 @@ export const OrganiseWizard = ({
                 void requestPreview();
               }}
               removeEmptyFolders={removeEmptyFolders}
-              reviewCopy={reviewCopy}
+              destination={destination}
+              outputFolder={outputFolder}
               onToggleRemoveEmpty={() => {
                 setRemoveEmptyFolders((current) => !current);
               }}
-              onToggleReviewCopy={() => {
-                setReviewCopy((current) => !current);
+              onDestinationChange={setDestination}
+              onPickOutputFolder={() => {
+                void pickOutputFolder();
               }}
               isLightTheme={isLightTheme}
             />
           ) : null}
+          {step === REVIEW_INDEX ? (
+            <SavePreset
+              existingNames={presets.map((preset) => preset.name)}
+              onSave={savePreset}
+              isLightTheme={isLightTheme}
+            />
+          ) : null}
         </div>
+
+        {pickerError ? (
+          <p role="alert" className="mt-3 font-body text-sm">
+            {pickerError}
+          </p>
+        ) : null}
 
         <div className="mt-4 flex justify-between gap-3">
           <button
@@ -338,7 +533,7 @@ export const OrganiseWizard = ({
               onClick={() => {
                 void handleStartClick();
               }}
-              disabled={changesNothing}
+              disabled={isStartBlocked}
               className={primaryClassName}
             >
               <Layers2 className="h-5 w-5" aria-hidden="true" />

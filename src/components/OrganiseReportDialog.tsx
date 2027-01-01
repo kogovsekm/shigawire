@@ -111,7 +111,7 @@ const OrganiseReportDialog = ({
   const handleOpenFolder = async (): Promise<void> => {
     const folderToOpen = hasTempReview
       ? report.tempFolderPath
-      : report.targetPath;
+      : (report.outputPath ?? report.targetPath);
     if (!folderToOpen) {
       return;
     }
@@ -145,7 +145,7 @@ const OrganiseReportDialog = ({
                   void onApplyTempReview();
                 }}
                 disabled={isApplyingTempReview}
-                className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-65 ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-[#f07152]/35 bg-[#f07152]/10 text-[#f5dbc8] hover:border-[#f07152]/70 hover:bg-[#f07152]/20"}`}
+                className={`rounded-2xl border px-4 py-3 font-display text-base font-semibold transition disabled:cursor-not-allowed disabled:opacity-65 ${isLightTheme ? "border-[#bf6e2e]/35 bg-[#f8ede5] text-[#8b4500] hover:border-[#ad5c17]/65 hover:bg-[#f4e4d8]" : "border-brand-end/35 bg-brand-end/10 text-brand-highlight hover:border-brand-end/70 hover:bg-brand-end/20"}`}
               >
                 {isApplyingTempReview
                   ? "Applying reviewed result…"
@@ -199,7 +199,7 @@ const OrganiseReportDialog = ({
         {summary.warnings.length > 0 && (
           <div className="mt-5">
             <p
-              className={`mb-2 text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#ac5c17]" : "text-[#f07152]/90"}`}
+              className={`mb-2 text-xs uppercase tracking-[0.2em] ${isLightTheme ? "text-[#ac5c17]" : "text-brand-end/90"}`}
             >
               Warnings
             </p>

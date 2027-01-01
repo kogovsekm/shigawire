@@ -59,7 +59,7 @@ export const SplitStep = ({
       {draft.kind !== "none" ? (
         <>
           <label
-            className={`grid gap-1 font-body ${isLightTheme ? "text-[#4b3a2d]" : "text-[#e4dcd5]"}`}
+            className={`grid gap-1 font-body ${isLightTheme ? "text-[#4b3a2d]" : "text-[#d5d9e4]"}`}
           >
             {isMaxFiles ? "Files per folder" : "Number of folders"}
             <input
@@ -75,7 +75,7 @@ export const SplitStep = ({
                     : { ...draft, folderText: next },
                 );
               }}
-              className={`w-48 rounded-xl border px-3 py-2 text-lg ${isLightTheme ? "border-[#b47a52]/35 bg-white" : "border-[#e29259]/30 bg-[#261e18]"}`}
+              className={`w-48 rounded-xl border px-3 py-2 text-lg ${isLightTheme ? "border-[#b47a52]/35 bg-white" : "border-brand-mid/30 bg-[#171927]"}`}
             />
             <span className="text-sm opacity-75">
               A whole number, 1 or more. A number too large for your files is

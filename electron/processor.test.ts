@@ -1135,8 +1135,8 @@ describe("date step via postProcessFolder", () => {
     if (!fileCreateDateCall) {
       throw new Error("ExifTool.write was not called with FileCreateDate");
     }
-    const writtenDate = (fileCreateDateCall[1] as Record<string, unknown>).FileCreateDate as Date;
-    expect(Math.floor(writtenDate.getTime() / 1000)).toBe(Math.floor(mtime.getTime() / 1000));
+    const writtenDate = (fileCreateDateCall[1] as Record<string, unknown>).FileCreateDate;
+    expect(writtenDate).toBe("2018:01:24 17:28:52+00:00");
   });
 
   it("writeCreatedToModified: sets mtime = birthtime via fs.utimes", async () => {
@@ -1259,7 +1259,7 @@ describe("date step via postProcessFolder", () => {
     expect(summary.report.timestampSyncReport?.processedCount).toBe(2);
   });
 
-  it("writes embedded date tags when an existing tag differs from the sync target", async () => {
+  it("leaves embedded date tags alone when they differ from the file date", async () => {
     const targetPath = await createTempDir("ts-sync-exif-tag-update");
     const filePath = path.join(targetPath, "photo.jpg");
     await fs.writeFile(filePath, "fake-media", "utf8");
@@ -1267,7 +1267,7 @@ describe("date step via postProcessFolder", () => {
     const mtime = new Date("2018-01-24T17:28:52.000Z");
     await fs.utimes(filePath, mtime, mtime);
 
-    // Return a DateTimeOriginal that differs from mtime — should trigger a write.
+    // A DateTimeOriginal that differs from mtime must survive the run.
     const oldDate = new Date("2010-05-01T10:00:00.000Z");
     mockReadReturnValue = {
       MajorBrand: "",
@@ -1296,7 +1296,7 @@ describe("date step via postProcessFolder", () => {
     const embeddedTagCall = writeCalls.find(([, tags]) => {
       return typeof (tags as Record<string, unknown>).DateTimeOriginal === "string";
     });
-    expect(embeddedTagCall).toBeDefined();
+    expect(embeddedTagCall).toBeUndefined();
   });
 
   it("skips embedded date tag write when the tag already matches the sync target", async () => {

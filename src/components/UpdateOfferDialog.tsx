@@ -42,7 +42,7 @@ export const UpdateOfferDialog = ({
         }
       }}
       aria-labelledby="update-offer-title"
-      className={`m-auto w-[min(440px,calc(100vw-2rem))] rounded-3xl border p-6 backdrop:bg-black/60 ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdfaf8] text-[#4b3a2d]" : "border-orange-300/20 bg-stone-950 text-[#e4dcd5]"}`}
+      className={`m-auto w-[min(440px,calc(100vw-2rem))] rounded-3xl border p-6 backdrop:bg-black/60 ${isLightTheme ? "border-[#b47a52]/30 bg-[#fdfaf8] text-[#4b3a2d]" : "border-orange-300/20 bg-stone-950 text-[#d5d9e4]"}`}
     >
       <h1
         id="update-offer-title"
@@ -70,7 +70,7 @@ export const UpdateOfferDialog = ({
           type="button"
           autoFocus
           onClick={onClose}
-          className={`rounded-2xl border px-4 py-2 font-display text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e29259] ${isLightTheme ? "border-[#b47a52]/35" : "border-orange-100/20"}`}
+          className={`rounded-2xl border px-4 py-2 font-display text-base font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-mid ${isLightTheme ? "border-[#b47a52]/35" : "border-orange-100/20"}`}
         >
           Later
         </button>
@@ -78,7 +78,7 @@ export const UpdateOfferDialog = ({
           type="button"
           onClick={onAccept}
           disabled={blockedReason !== null}
-          className="rounded-2xl bg-linear-to-r from-[#c49f61] via-[#e29259] to-[#f07152] px-4 py-2 font-display text-base font-semibold text-[#251e18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e29259] disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-2xl bg-linear-to-r from-brand-start via-brand-mid to-brand-end px-4 py-2 font-display text-base font-semibold text-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-mid disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isDownload ? "Download" : "Update now"}
         </button>

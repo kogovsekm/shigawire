@@ -92,11 +92,11 @@ export const UpdateCenter = ({ theme, blockedReason }: UpdateCenterProps) => {
         }}
         aria-label={label}
         title={label}
-        className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "border-[#b86a35]/50 bg-[#fbeadd] text-[#8a4b1f] hover:border-[#8a4b1f] focus-visible:ring-[#9b6641]/45" : "border-[#e29259]/60 bg-[#e29259]/15 text-[#f3aa78] hover:border-[#f3aa78] focus-visible:ring-[#c49f61]/45"}`}
+        className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition focus:outline-hidden focus-visible:ring-2 ${isLightTheme ? "border-[#b86a35]/50 bg-[#fbeadd] text-[#8a4b1f] hover:border-[#8a4b1f] focus-visible:ring-[#9b6641]/45" : "border-brand-mid/60 bg-brand-mid/15 text-brand-mid-hover hover:border-brand-mid-hover focus-visible:ring-brand-start/45"}`}
       >
         <Download className="h-5 w-5" aria-hidden="true" />
         <span
-          className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-[#f07152]"
+          className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-brand-end"
           aria-hidden="true"
         />
       </button>
